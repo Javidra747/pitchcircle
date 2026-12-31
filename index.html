@@ -929,7 +929,7 @@ function triggerScaleStep(s,listIdx,idx){
   }
   playScaleTone(s,listIdx,st.hz,st.durationBeats);
 }
-  function startPlayback(){
+function startPlayback(){
   isPlaying=false;
   buildAllSequences();
   const list=getActiveScaleList();
@@ -980,6 +980,47 @@ function drawScaleFullBg(s,alpha){
   }
 }
 
+function parseColoredSegments(line,defaultColor){
+  const segs=[];
+  const re=/\[([#a-zA-Z0-9(),.\s%-]+?):([^\]]+)\]/g;
+  let lastIdx=0,m;
+  while((m=re.exec(line))!==null){
+    if(m.index>lastIdx)segs.push({text:line.slice(lastIdx,m.index),color:defaultColor});
+    segs.push({text:m[2],color:m[1].trim()||defaultColor});
+    lastIdx=re.lastIndex;
+  }
+  if(lastIdx<line.length)segs.push({text:line.slice(lastIdx),color:defaultColor});
+  if(!segs.length)segs.push({text:line,color:defaultColor});
+  return segs;
+}
+
+function drawColoredCenteredLine(line,centerX,y,fontStr,strokeW,defaultColor){
+  const segs=parseColoredSegments(line,defaultColor);
+  ctx.save();
+  ctx.font=fontStr;
+  ctx.textAlign='left';
+  ctx.textBaseline='middle';
+  ctx.lineJoin='round';
+  ctx.lineWidth=strokeW;
+  ctx.strokeStyle='#000';
+
+  const widths=segs.map(sg=>ctx.measureText(sg.text).width);
+  const totalW=widths.reduce((a,b)=>a+b,0);
+  let curX=centerX-totalW/2;
+
+  for(let k=0;k<segs.length;k++){
+    ctx.strokeText(segs[k].text,curX,y);
+    curX+=widths[k];
+  }
+  curX=centerX-totalW/2;
+  for(let k=0;k<segs.length;k++){
+    ctx.fillStyle=segs[k].color;
+    ctx.fillText(segs[k].text,curX,y);
+    curX+=widths[k];
+  }
+  ctx.restore();
+}
+
 function drawTopBanner(textStr){
   if(textStr.trim().length>0||uiState.topBoxAlpha>0){
     const lines=textStr.split('\n'),lh=uiState.topSize*1.3,boxH=Math.max(140,lines.length*lh+88),boxY=145;
@@ -988,17 +1029,12 @@ function drawTopBanner(textStr){
       ctx.fillRect(0,boxY,W,boxH);
     }
     if(textStr.trim().length>0){
-      ctx.save();
-      ctx.font=`900 ${uiState.topSize}px ${customFontFamily}`;
-      ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
-      ctx.lineWidth=Math.max(5,Math.round(uiState.topSize*.14));
-      ctx.strokeStyle='#000';ctx.fillStyle='#fff';
+      const fontStr=`900 ${uiState.topSize}px ${customFontFamily}`;
+      const strokeW=Math.max(5,Math.round(uiState.topSize*.14));
       const sy=boxY+(boxH-lines.length*lh)/2+lh/2;
       lines.forEach((l,k)=>{
-        ctx.strokeText(l,cx,sy+k*lh);
-        ctx.fillText(l,cx,sy+k*lh);
+        drawColoredCenteredLine(l,cx,sy+k*lh,fontStr,strokeW,'#fff');
       });
-      ctx.restore();
     }
   }
 }
@@ -1038,8 +1074,6 @@ function renderSingleCircle(s,listIdx,eb,isMasterPlaying){
           s.activeCircleIndex=c.circleIndex;
         }
         if(s.playMode==='scale'&&localBeat>=s.octaveCloseBeat)s.polygonCompleted=true;
-
-        if(s.playMode==='scale'&&localBeat>=s.octaveCloseBeat)s.polygonCompleted=true;
         if(instantJump){
           dotPos={x:c.x,y:c.y};
         }else{
@@ -1075,9 +1109,11 @@ function renderSingleCircle(s,listIdx,eb,isMasterPlaying){
   ctx.save();
   ctx.globalAlpha=baseAlpha;
 
+  // 1. Outer Reference Ring
   ctx.beginPath();ctx.arc(cx,s.cy,s.radius,0,Math.PI*2);
   ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=3;ctx.stroke();
 
+  // 2. Polygon Fill & Stroke
   if(s.polyVertices.length>1){
     ctx.strokeStyle=s.color;ctx.lineWidth=6;ctx.lineJoin='round';ctx.lineCap='round';
     if(s.polygonCompleted){
@@ -1099,18 +1135,17 @@ function renderSingleCircle(s,listIdx,eb,isMasterPlaying){
     }
   }
 
+  // 3. Center Circle Text (Supports inline [color:word] & renders ON TOP of Polygon)
   if(s.centerText.trim().length>0){
     const cl=s.centerText.split('\n'),clh=s.centerSize*1.28,csy=s.cy-(cl.length*clh)/2+clh/2;
-    ctx.font=`900 ${s.centerSize}px ${customFontFamily}`;
-    ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
-    ctx.lineWidth=Math.max(5,Math.round(s.centerSize*.14));
-    ctx.strokeStyle='#000';ctx.fillStyle='#fff';
+    const cFont=`900 ${s.centerSize}px ${customFontFamily}`;
+    const cStroke=Math.max(5,Math.round(s.centerSize*.14));
     cl.forEach((l,k)=>{
-      ctx.strokeText(l,cx,csy+k*clh);
-      ctx.fillText(l,cx,csy+k*clh);
+      drawColoredCenteredLine(l,cx,csy+k*clh,cFont,cStroke,'#fff');
     });
   }
 
+  // 4. Dot Fading Trail
   for(let k=s.trail.length-1;k>=0;k--){
     const t=s.trail[k];t.alpha*=0.88;
     if(t.alpha<0.04){s.trail.splice(k,1);continue;}
@@ -1118,6 +1153,7 @@ function renderSingleCircle(s,listIdx,eb,isMasterPlaying){
     ctx.fillStyle=`rgba(255,255,255,${t.alpha*.45})`;ctx.fill();
   }
 
+  // 5. Outer Scale Labels with Neon Bloom Glow on Active Note
   const labelOffset=(currentPage==='dual')?62:78;
   const labelFontSize=(currentPage==='dual')?29:34;
   ctx.font=`900 ${labelFontSize}px ${customFontFamily}`;
@@ -1132,16 +1168,30 @@ function renderSingleCircle(s,listIdx,eb,isMasterPlaying){
 
     const lx=cx+(s.radius+labelOffset)*nd.cos,ly=s.cy+(s.radius+labelOffset)*nd.sin;
     const act=(idx===s.activeCircleIndex);
-    ctx.globalAlpha=Math.max(0,Math.min(1,nd.opacity*baseAlpha));
+    const nodeAlpha=Math.max(0,Math.min(1,nd.opacity*baseAlpha));
+    ctx.globalAlpha=nodeAlpha;
     ctx.strokeStyle='#000';ctx.strokeText(nd.activeLabel,lx,ly);
+
     if(act){
-      ctx.fillStyle=`rgba(${s.rgb},0.35)`;ctx.fillText(nd.activeLabel,lx,ly);
-      ctx.fillStyle=s.color;ctx.fillText(nd.activeLabel,lx,ly);
+      ctx.save();
+      ctx.shadowColor=s.color;
+      ctx.shadowBlur=28;
+      ctx.fillStyle=s.color;
+      ctx.fillText(nd.activeLabel,lx,ly);
+      ctx.shadowBlur=14;
+      ctx.fillStyle='#ffffff';
+      ctx.globalAlpha=nodeAlpha*0.55;
+      ctx.fillText(nd.activeLabel,lx,ly);
+      ctx.restore();
+      ctx.globalAlpha=nodeAlpha;
+      ctx.fillStyle=s.color;
+      ctx.fillText(nd.activeLabel,lx,ly);
     }else{
       ctx.fillStyle='#fff';ctx.fillText(nd.activeLabel,lx,ly);
     }
   }
 
+  // 6. Glowing White Traveler Dot
   ctx.globalAlpha=baseAlpha;
   if(dotPos)ctx.drawImage(dotSprite,dotPos.x-36,dotPos.y-36);
 
