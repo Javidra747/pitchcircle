@@ -12,7 +12,23 @@
 <title>Pitch Circle Studio</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0f1118;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:12px;gap:10px}
+body{background:#0f1118;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:64px 12px 24px;gap:10px}
+/* Top Navigation Bar */
+.topbar{position:fixed;top:0;left:0;right:0;height:52px;background:#141824;border-bottom:1px solid #2b3145;display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:1000}
+.menu-btn{background:transparent;border:none;color:#fff;font-size:24px;cursor:pointer;padding:4px 8px;flex:0 0 auto;line-height:1}
+.topbar-title{font-size:13px;font-weight:800;letter-spacing:.5px;color:#00f0ff;text-transform:uppercase}
+.topbar-logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;color:#fff}
+.topbar-logo img{width:28px;height:28px;border-radius:6px;border:1px solid #00f0ff}
+/* Slide-out Menu Drawer */
+.drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1100;display:none}
+.drawer-backdrop.open{display:block}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:270px;background:#161a26;border-right:1px solid #2b3145;z-index:1200;padding:18px 14px;display:flex;flex-direction:column;gap:10px;transform:translateX(-100%);transition:transform .2s ease}
+.drawer.open{transform:translateX(0)}
+.drawer-header{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#8b95b0;padding-bottom:8px;border-bottom:1px solid #2b3145;display:flex;justify-content:space-between;align-items:center}
+.nav-item{background:#1f2536;color:#fff;border:1px solid #32394f;border-radius:10px;padding:12px;text-align:left;font-size:13px;font-weight:700;cursor:pointer;flex:0 0 auto}
+.nav-item.active{background:#00f0ff;color:#07090e;border-color:#00f0ff}
+.nav-item small{display:block;font-size:11px;font-weight:500;opacity:.8;margin-top:2px}
+/* Panels & Dropdowns */
 .panel{width:100%;max-width:520px;background:#181c28;border:1px solid #2b3145;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
 details.scale-dropdown{width:100%;max-width:520px;background:#181c28;border:1px solid #2b3145;border-radius:12px;padding:10px}
 details.scale-dropdown>summary{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#00f0ff;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;user-select:none}
@@ -28,27 +44,28 @@ details.sub-dropdown[open]>summary::after{transform:rotate(180deg)}
 details.sub-dropdown .sub-body{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#8b95b0}
-input[type="text"],input[type="number"],textarea,select{background:#10131c;color:#fff;border:1px solid #32394f;border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit;flex:1 1 auto;min-width:58px}
+input[type="text"],input[type="number"],textarea,select{background:#10131c;color:#fff;border:1px solid #32394f;border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit;flex:1 1 auto;min-width:56px}
 textarea{resize:vertical;min-height:42px;line-height:1.35}
 input[type="color"]{padding:2px;width:40px;height:34px;border:1px solid #32394f;border-radius:8px;background:#10131c;cursor:pointer}
 input[type="range"]{flex:1 1 80px;accent-color:#00f0ff}
 button,label.file-btn{background:#232838;color:#fff;border:1px solid #384059;border-radius:8px;padding:7px 8px;font-size:12px;font-weight:700;cursor:pointer;text-align:center;flex:1 1 auto;user-select:none}
 button.active{background:#00f0ff;color:#07090e;border-color:#00f0ff}
-button.dur-btn{padding:5px 4px;font-size:11px;min-width:44px}
-button.pad-btn{padding:7px 5px;font-size:12px;min-width:32px;background:#1f2536}
+button.dur-btn{padding:5px 4px;font-size:11px;min-width:42px}
+button.pad-btn{padding:7px 5px;font-size:12px;min-width:34px;background:#1f2536}
 button.pad-btn.desc-pad{background:#241f38;border-color:#463a70;color:#cbb8ff}
 button.pad-btn:active{background:#00f0ff;color:#000}
 button.danger-btn{background:#331922;border-color:#5c2638;color:#ff8da8}
+button.add-scale-btn{background:#0d9488;border-color:#14b8a6;color:#fff;width:100%;max-width:520px;padding:10px;font-size:13px}
 button.primary{background:#fff;color:#0b0d12;border-color:#fff;font-size:15px;padding:11px;width:100%;max-width:380px}
 .mini-stat{font-size:11px;color:#9aa4bf;white-space:nowrap}
 .hz-badge{background:#10131c;border:1px solid #00f0ff;color:#00f0ff;font-weight:800;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap}
 .one-line-staff-wrap{width:100%;overflow-x:auto;background:#10131c;border:1px solid #2e364f;border-radius:10px;padding:5px}
-.one-line-staff{position:relative;height:72px;display:flex;align-items:center;min-width:100%}
-.staff-line{position:absolute;left:0;right:0;top:41px;height:2px;background:rgba(255,255,255,.28);pointer-events:none}
-.staff-note{position:relative;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px dashed rgba(255,255,255,.12);cursor:pointer;flex-shrink:0}
+.one-line-staff{position:relative;height:74px;display:flex;align-items:center;min-width:100%}
+.staff-line{position:absolute;left:0;right:0;top:42px;height:2px;background:rgba(255,255,255,.28);pointer-events:none}
+.staff-note{position:relative;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px dashed rgba(255,255,255,.12);cursor:pointer;flex-shrink:0}
 .staff-note.playing{background:rgba(0,240,255,.22)}
 .staff-note .rhythm-glyph{position:absolute;top:3px;font-size:11px;color:#9aa4bf;line-height:1}
-.staff-note .num-head{position:absolute;top:28px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#252c40;border:2px solid #fff;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;z-index:2}
+.staff-note .num-head{position:absolute;top:29px;min-width:24px;height:22px;padding:0 5px;border-radius:11px;background:#252c40;border:2px solid #fff;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;z-index:2}
 .staff-note.desc-note .num-head{background:#2c2247;border-color:#cbb8ff;color:#e6dcff}
 .staff-note.rest .num-head{background:#141824;border-style:dashed;border-color:#6b748f;color:#8b95b0}
 .staff-note.playing .num-head{background:#00f0ff;border-color:#fff;color:#05070b}
@@ -60,12 +77,40 @@ canvas{display:block;width:100%;height:100%}
 </head>
 <body>
 
-<div class="panel">
-  <div class="section-label">Global Layout, Top Banner & Playback Controls</div>
-  <div class="row">
-    <button id="layoutSingleBtn" class="active" onclick="setLayoutMode('single')">1 Circle (Single)</button>
-    <button id="layoutDualBtn" onclick="setLayoutMode('dual')">2 Circles (Top & Bottom)</button>
+<!-- Top Navigation Bar (Menu on Left, App Logo on Right) -->
+<header class="topbar">
+  <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
+  <span class="topbar-title" id="pageTitleBadge">1 Circle</span>
+  <div class="topbar-logo">
+    <span>PitchCircle</span>
+    <img src="icon-192.png" alt="Logo" onerror="this.style.display='none'">
   </div>
+</header>
+
+<!-- Slide-Out Menu Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+<nav class="drawer" id="navDrawer">
+  <div class="drawer-header">
+    <span>Studio Modes</span>
+    <button class="menu-btn" style="font-size:18px" onclick="toggleDrawer(false)">✕</button>
+  </div>
+  <button class="nav-item active" id="nav-single" onclick="switchPage('single')">
+    1 Circle (Single)
+    <small>Standard single pitch circle video</small>
+  </button>
+  <button class="nav-item" id="nav-dual" onclick="switchPage('dual')">
+    2 Circles (Top & Bottom)
+    <small>Compare or harmonize two scales at once</small>
+  </button>
+  <button class="nav-item" id="nav-multi" onclick="switchPage('multi')">
+    Multi-Scale Video (1 Circle)
+    <small>Play multiple scales back-to-back in one go</small>
+  </button>
+</nav>
+
+<!-- 1. Global Settings -->
+<div class="panel">
+  <div class="section-label">Global Settings & Top Banner</div>
   <div class="row" id="dualOrderRow" style="display:none">
     <button id="orderSeqBtn" class="active" onclick="setDualOrder('seq')">Top → 1 Beat Wait → Bottom</button>
     <button id="orderSimBtn" onclick="setDualOrder('sim')">Both Together</button>
@@ -76,36 +121,18 @@ canvas{display:block;width:100%;height:100%}
     <label class="file-btn" id="fontBtnLabel">🔤 Save Font (.ttf)<input type="file" accept=".ttf,.otf,.woff,.woff2" style="display:none" onchange="loadCustomFont(event)"></label>
     <button class="danger-btn" id="clearFontBtn" style="display:none;flex:0 0 auto" onclick="clearSavedFont()" title="Remove saved font">×</button>
   </div>
-  <div class="row"><textarea id="topBannerText" placeholder="Top banner text (Enter for new line)" oninput="syncVisualSettings()">C Melodic Minor</textarea></div>
+  <div class="row" id="globalBannerRow"><textarea id="topBannerText" placeholder="Top banner text (Enter for new line)" oninput="syncVisualSettings()">C Melodic Minor</textarea></div>
   <div class="row">
     <span class="mini-stat">Top Size:</span><input id="topTextSize" type="range" min="24" max="76" value="46" oninput="syncVisualSettings()">
     <span class="mini-stat">Box Opacity:</span><input id="topBoxAlpha" type="range" min="0" max="0.95" step="0.05" value="0.6" oninput="syncVisualSettings()">
   </div>
   <div class="row">
-    <button id="modeScaleBtn" class="active" onclick="setPlayMode('scale')">Mode: Scale</button>
-    <button id="modeMelodyBtn" onclick="setPlayMode('melody')">Mode: 1-Line Music</button>
-  </div>
-  <div class="row">
     <button id="jumpToggleBtn" onclick="toggleJumpMode()">Dot: Smooth Glide</button>
     <button id="morphToggleBtn" class="active" onclick="toggleMorphMode()">Morph: Note-by-Note</button>
   </div>
-  <div id="sharedRhythmBar" style="display:none" class="row">
-    <span class="mini-stat">Rhythm:</span>
-    <button class="dur-btn" onclick="selectDuration(4,this)">𝅝 4b</button>
-    <button class="dur-btn" onclick="selectDuration(3,this)">𝅗𝅥. 3b</button>
-    <button class="dur-btn" onclick="selectDuration(2,this)">𝅗𝅥 2b</button>
-    <button class="dur-btn" onclick="selectDuration(1.5,this)">♩. 1.5</button>
-    <button class="dur-btn active" onclick="selectDuration(1,this)">♩ 1b</button>
-    <button class="dur-btn" onclick="selectDuration(0.6667,this)">♩₃ ⅔</button>
-    <button class="dur-btn" onclick="selectDuration(0.75,this)">♪. ¾</button>
-    <button class="dur-btn" onclick="selectDuration(0.5,this)">♪ ½</button>
-    <button class="dur-btn" onclick="selectDuration(0.3333,this)">♪₃ ⅓</button>
-    <button class="dur-btn" onclick="selectDuration(0.25,this)">♬ ¼</button>
-    <button class="dur-btn" onclick="selectDuration(0.1667,this)">♬₃ ⅙</button>
-    <button class="dur-btn" onclick="selectDuration(0.125,this)">𝅘𝅥𝅰 ⅛</button>
-  </div>
 </div>
 
+<!-- 2. Note + Octave to Frequency Converter -->
 <div class="panel">
   <div class="section-label">Note & Octave → Frequency (Hz) Converter</div>
   <div class="row">
@@ -122,17 +149,20 @@ canvas{display:block;width:100%;height:100%}
     </select>
     <span class="hz-badge" id="calcHzOut">440.00 Hz</span>
     <button onclick="copyCalcHz()" style="flex:0 0 auto">Copy</button>
-    <button onclick="appendCalcToScale(0)" style="flex:0 0 auto">+S1</button>
-    <button onclick="appendCalcToScale(1)" style="flex:0 0 auto">+S2</button>
+    <select id="calcTargetScale" style="max-width:95px"></select>
+    <button onclick="appendCalcToTarget()" style="flex:0 0 auto">+ Add</button>
   </div>
 </div>
 
+<!-- 3. Local Circle Settings Dropdowns -->
 <div id="scalesContainer" style="width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px"></div>
+<button class="add-scale-btn" id="addMultiScaleBtn" style="display:none" onclick="addMultiScale()">+ Add Another Scale to Sequence</button>
 
+<!-- 4. Preview Button Placed Directly Above Canvas -->
 <button class="primary" id="playBtn" onclick="startPlayback()">▶ Preview</button>
 
 <div class="canvas-wrap"><canvas id="canvas" width="1080" height="1920"></canvas></div>
-<div class="hint" id="statusText">PWA Ready • Uploaded .ttf fonts stay saved permanently</div>
+<div class="hint" id="statusText">Tap ☰ at top-left to switch between 1 Circle, 2 Circles, or Multi-Scale Video</div>
 <script>
 const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d',{alpha:false});
 const W=1080,H=1920,cx=W/2;
@@ -150,15 +180,38 @@ dctx.beginPath();dctx.arc(36,36,17,0,Math.PI*2);dctx.fillStyle='#ffffff';dctx.fi
 
 let bpm=130;
 let customFontFamily='"Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
-let layoutMode='single';
+let currentPage='single'; // 'single' | 'dual' | 'multi'
 let dualOrder='seq';
 let finishedTopOpacity=0.50;
-let playMode='scale';
-let instantJump=false,morphNoteByNote=true,selectedDuration=1;
+let instantJump=false,morphNoteByNote=true;
 let isPlaying=false,startTime=0,audioCtx=null;
-let bgFadeAlpha=0;
+let bgFadeAlpha=0,activeMultiIdx=0;
 let uiState={topText:'C Melodic Minor',topSize:46,topBoxAlpha:0.6};
 
+// --- Navigation Drawer ---
+function toggleDrawer(open){
+  document.getElementById('navDrawer').classList.toggle('open',open);
+  document.getElementById('drawerBackdrop').classList.toggle('open',open);
+}
+
+function switchPage(page){
+  if(isPlaying)isPlaying=false;
+  currentPage=page;
+  toggleDrawer(false);
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById(`nav-${page}`).classList.add('active');
+
+  const titles={single:'1 Circle',dual:'2 Circles',multi:'Multi-Scale Video'};
+  document.getElementById('pageTitleBadge').textContent=titles[page];
+  document.getElementById('dualOrderRow').style.display=(page==='dual')?'flex':'none';
+  document.getElementById('globalBannerRow').style.display=(page==='multi')?'none':'flex';
+  document.getElementById('addMultiScaleBtn').style.display=(page==='multi')?'block':'none';
+
+  renderScalePanels();
+  buildAllSequences();
+}
+
+// --- Permanent Font Storage via IndexedDB ---
 const FONT_DB_NAME='PitchCircleFontDB';
 const FONT_STORE='fonts';
 
@@ -219,31 +272,38 @@ async function clearSavedFont(){
   document.getElementById('statusText').textContent='Cleared saved font';
 }
 
+// --- Scale Object Factory ---
+const PRESET_COLORS=['#00f0ff','#ffaa00','#ff4d8d','#22c55e','#a855f7'];
+const PRESET_RGBS=['0,240,255','255,170,0','255,77,141','34,197,94','168,85,247'];
+
 function createScaleState(idx){
-  const isTop=(idx===0);
+  const cIdx=idx%PRESET_COLORS.length;
+  const isSecond=(idx===1);
   return{
     idx,
-    name:isTop?'Scale 1 (Top Circle)':'Scale 2 (Bottom Circle)',
-    rootHz:isTop?261.63:220.00,
-    octaveShift:0,
-    color:isTop?'#00f0ff':'#ffaa00',
-    rgb:isTop?'0,240,255':'255,170,0',
-    scaleHz:isTop
-      ?'261.63, 293.66, 311.13, 349.23, 392.00, 440.00, 493.88'
-      :'220.00, 246.94, 261.63, 293.66, 329.63, 349.23, 392.00',
-    ascLabels:isTop?'C, D, Eb, F, G, A, B':'A, B, C, D, E, F, G',
-    descendHz:isTop?'261.63, 293.66, 311.13, 349.23, 392.00, 415.30, 466.16':'',
-    descLabels:isTop?'C, D, Eb, F, G, Ab, Bb':'',
-    centerText:isTop?'Do = C':'La = A',
+    bannerText:isSecond?'A Natural Minor':'C Melodic Minor',
+    rootHz:isSecond?220.00:261.63,
+    color:PRESET_COLORS[cIdx],
+    rgb:PRESET_RGBS[cIdx],
+    scaleHz:isSecond
+      ?'220.00, 246.94, 261.63, 293.66, 329.63, 349.23, 392.00'
+      :'261.63, 293.66, 311.13, 349.23, 392.00, 440.00, 493.88',
+    ascLabels:isSecond?'A, B, C, D, E, F, G':'C, D, Eb, F, G, A, B',
+    descendHz:idx===0?'261.63, 293.66, 311.13, 349.23, 392.00, 415.30, 466.16':'',
+    descLabels:idx===0?'C, D, Eb, F, G, Ab, Bb':'',
+    centerText:isSecond?'La = A':'Do = C',
     centerSize:40,
     bgDim:0.35,
     bgImage:null,
     bgVideo:null,
     sf2Samples:[],
     sfStatus:'Synth Ready',
-    melodySeq:isTop
-      ?'1:1, 3:0.3333, 4:0.3333, 5:0.3333, 7:1, 7d:1, 6d:1, 7:1, 1:2'
-      :'1:2, 5:2, 4:1, 3:1, 2:1, 1:2',
+    playMode:'scale', // 'scale' | 'melody' (Local per circle!)
+    selectedDuration:1,
+    selectedOctave:4,
+    melodySeq:isSecond
+      ?'1/3:2, 5/3:2, 4/3:1, 3/3:1, 2/3:1, 1/3:2'
+      :'1/4:1, 3/4:0.3333, 4/4:0.3333, 5/4:0.3333, 7/4:1, 7d/4:1, 6d/4:1, 7/4:1, 1/5:2',
     cy:1045,
     radius:310,
     allCircleNodes:[],
@@ -265,8 +325,32 @@ function createScaleState(idx){
   };
 }
 
-const scales=[createScaleState(0),createScaleState(1)];
+const singleScale=createScaleState(0);
+const dualScales=[createScaleState(0),createScaleState(1)];
+const multiScales=[createScaleState(0),createScaleState(1)];
 
+function getActiveScaleList(){
+  if(currentPage==='single')return[singleScale];
+  if(currentPage==='dual')return dualScales;
+  return multiScales;
+}
+
+function addMultiScale(){
+  if(isPlaying)return;
+  multiScales.push(createScaleState(multiScales.length));
+  renderScalePanels();
+  buildAllSequences();
+}
+
+function removeMultiScale(idx){
+  if(isPlaying||multiScales.length<=1)return;
+  multiScales.splice(idx,1);
+  multiScales.forEach((s,k)=>s.idx=k);
+  renderScalePanels();
+  buildAllSequences();
+}
+
+// --- Note + Octave to Frequency Converter ---
 function updateNoteCalc(){
   const semi=parseInt(document.getElementById('calcNote').value,10);
   const oct=parseInt(document.getElementById('calcOct').value,10);
@@ -280,8 +364,9 @@ function copyCalcHz(){
   if(navigator.clipboard)navigator.clipboard.writeText(val).catch(()=>{});
   document.getElementById('statusText').textContent=`Copied ${val} Hz`;
 }
-function appendCalcToScale(sIdx){
+function appendCalcToTarget(){
   const val=updateNoteCalc();
+  const sIdx=parseInt(document.getElementById('calcTargetScale').value,10)||0;
   const inp=document.getElementById(`scaleHz-${sIdx}`);
   if(inp){
     const cur=inp.value.trim();
@@ -290,23 +375,59 @@ function appendCalcToScale(sIdx){
   }
 }
 
+const RHYTHMS=[
+  {d:4,lbl:'𝅝 4b'},{d:3,lbl:'𝅗𝅥. 3b'},{d:2,lbl:'𝅗𝅥 2b'},{d:1.5,lbl:'♩. 1.5'},
+  {d:1,lbl:'♩ 1b'},{d:0.6667,lbl:'♩₃ ⅔'},{d:0.75,lbl:'♪. ¾'},{d:0.5,lbl:'♪ ½'},
+  {d:0.3333,lbl:'♪₃ ⅓'},{d:0.25,lbl:'♬ ¼'},{d:0.1667,lbl:'♬₃ ⅙'},{d:0.125,lbl:'𝅘𝅥𝅰 ⅛'}
+];
+
 function renderScalePanels(){
   const cont=document.getElementById('scalesContainer');
-  const count=(layoutMode==='dual')?2:1;
+  const list=getActiveScaleList();
+  const targetSel=document.getElementById('calcTargetScale');
+  targetSel.innerHTML='';
   cont.innerHTML='';
-  for(let i=0;i<count;i++){
-    const s=scales[i];
-    const title=(layoutMode==='dual')?s.name:'Local Circle & Scale Settings';
+
+  list.forEach((s,i)=>{
+    const opt=document.createElement('option');
+    opt.value=i;
+    opt.textContent=(currentPage==='single')?'Scale 1':(currentPage==='dual'?(i===0?'Top (S1)':'Bottom (S2)'):`Scale ${i+1}`);
+    targetSel.appendChild(opt);
+
+    let title='Circle & Scale Settings';
+    if(currentPage==='dual')title=(i===0)?'Scale 1 (Top Circle)':'Scale 2 (Bottom Circle)';
+    else if(currentPage==='multi')title=`Scale ${i+1} (${s.centerText.split('\n')[0]||'Untitled'})`;
+
     const det=document.createElement('details');
     det.className='scale-dropdown';
     if(i===0)det.open=true;
     const hasDescOpen=s.descendHz.trim().length>0?'open':'';
+    const isMusic=(s.playMode==='melody');
+
+    const rhythmBtnsHtml=RHYTHMS.map(r=>
+      `<button class="dur-btn ${Math.abs(s.selectedDuration-r.d)<0.001?'active':''}" onclick="selectLocalDuration(${i},${r.d},this)">${r.lbl}</button>`
+    ).join('');
+
+    const octOptsHtml=[0,1,2,3,4,5,6,7,8].map(o=>
+      `<option value="${o}" ${s.selectedOctave===o?'selected':''}>Oct ${o}</option>`
+    ).join('');
+
+    const multiBannerHtml=(currentPage==='multi')?`
+      <div class="row">
+        <textarea id="bannerText-${i}" placeholder="Top banner text for Scale ${i+1}" oninput="onScaleInput(${i})">${s.bannerText}</textarea>
+        ${list.length>1?`<button class="danger-btn" style="flex:0 0 auto" onclick="removeMultiScale(${i})">Remove</button>`:''}
+      </div>`:'';
+
     det.innerHTML=`
       <summary>${title}</summary>
       <div class="dropdown-body">
+        ${multiBannerHtml}
         <div class="row">
-          <label class="file-btn">🖼 BG ${i+1}<input type="file" accept="image/*,video/*" style="display:none" onchange="loadScaleBg(${i},event)"></label>
-          <label class="file-btn">🎹 .sf2 ${i+1}<input type="file" accept=".sf2" style="display:none" onchange="loadScaleSf2(${i},event)"></label>
+          <button id="localModeBtn-${i}" class="${isMusic?'active':''}" onclick="toggleLocalPlayMode(${i})">
+            Mode: ${isMusic?'Music Creator':'Scale'}
+          </button>
+          <label class="file-btn">🖼 BG<input type="file" accept="image/*,video/*" style="display:none" onchange="loadScaleBg(${i},event)"></label>
+          <label class="file-btn">🎹 .sf2<input type="file" accept=".sf2" style="display:none" onchange="loadScaleSf2(${i},event)"></label>
           <span class="mini-stat" id="sfStatus-${i}">${s.sfStatus}</span>
         </div>
         <div class="row">
@@ -321,17 +442,10 @@ function renderScalePanels(){
         </div>
         <div class="row">
           <span class="mini-stat">Root Hz:</span>
-          <input id="rootHz-${i}" type="number" value="${s.rootHz}" step="0.01" style="max-width:86px" oninput="onScaleInput(${i})">
-          <span class="mini-stat">Music Oct Shift:</span>
-          <select id="octShift-${i}" style="max-width:86px" onchange="onScaleInput(${i})">
-            <option value="-2" ${s.octaveShift===-2?'selected':''}>-2 Oct</option>
-            <option value="-1" ${s.octaveShift===-1?'selected':''}>-1 Oct</option>
-            <option value="0" ${s.octaveShift===0?'selected':''}>0 (Base)</option>
-            <option value="1" ${s.octaveShift===1?'selected':''}>+1 Oct</option>
-            <option value="2" ${s.octaveShift===2?'selected':''}>+2 Oct</option>
-          </select>
+          <input id="rootHz-${i}" type="number" value="${s.rootHz}" step="0.01" style="max-width:95px" oninput="onScaleInput(${i})">
+          <span class="mini-stat">Ascend Hz:</span>
+          <input id="scaleHz-${i}" type="text" value="${s.scaleHz}" oninput="onScaleFreqEdited(${i})">
         </div>
-        <div class="row"><span class="mini-stat">Ascend Hz:</span><input id="scaleHz-${i}" type="text" value="${s.scaleHz}" oninput="onScaleFreqEdited(${i})"></div>
         <div class="row"><span class="mini-stat">Asc Labels:</span><input id="ascLabels-${i}" type="text" value="${s.ascLabels}" oninput="onScaleInput(${i})"></div>
 
         <details class="sub-dropdown" ${hasDescOpen}>
@@ -342,11 +456,18 @@ function renderScalePanels(){
           </div>
         </details>
 
-        <div id="melodyArea-${i}" style="display:${playMode==='melody'?'flex':'none'};flex-direction:column;gap:6px">
-          <div class="row" id="keypad-${i}"></div>
+        <!-- Local Music Creator (Mode, Rhythms & Note/Octave Keypad all inside!) -->
+        <div id="melodyArea-${i}" style="display:${isMusic?'flex':'none'};flex-direction:column;gap:6px;background:#12151f;border:1px solid #2a3044;border-radius:9px;padding:8px">
+          <div class="section-label">Music Creator (Format: Note/Octave:Beats)</div>
+          <div class="row" id="rhythmRow-${i}">${rhythmBtnsHtml}</div>
+          <div class="row">
+            <span class="mini-stat">Octave:</span>
+            <select id="localOct-${i}" style="max-width:82px" onchange="onLocalOctChange(${i},this.value)">${octOptsHtml}</select>
+            <div class="row" id="keypad-${i}" style="flex:1 1 auto"></div>
+          </div>
           <div class="one-line-staff-wrap"><div class="one-line-staff" id="staff-${i}"><div class="staff-line"></div></div></div>
           <div class="row">
-            <input id="melodySeq-${i}" type="text" value="${s.melodySeq}" oninput="onScaleInput(${i})">
+            <input id="melodySeq-${i}" type="text" value="${s.melodySeq}" placeholder="e.g. 1/4:1, 3/4:0.5, 5/4:0.5, 1/5:2" oninput="onScaleInput(${i})">
             <button class="danger-btn" style="flex:0 0 auto" onclick="backspaceNote(${i})">⌫</button>
             <button class="danger-btn" style="flex:0 0 auto" onclick="clearScore(${i})">Clear</button>
           </div>
@@ -355,11 +476,13 @@ function renderScalePanels(){
     `;
     cont.appendChild(det);
     refreshScaleKeypad(i);
-  }
+  });
 }
-
 function onScaleInput(i){
-  const s=scales[i];
+  const list=getActiveScaleList();
+  const s=list[i];if(!s)return;
+  const bEl=document.getElementById(`bannerText-${i}`);
+  if(bEl)s.bannerText=bEl.value;
   s.bgDim=parseFloat(document.getElementById(`bgDim-${i}`).value)||0;
   s.centerSize=parseInt(document.getElementById(`centerSize-${i}`).value,10)||40;
   s.centerText=document.getElementById(`centerText-${i}`).value;
@@ -367,7 +490,6 @@ function onScaleInput(i){
   const c=s.color.replace('#',''),n=parseInt(c,16);
   s.rgb=`${(n>>16)&255},${(n>>8)&255},${n&255}`;
   s.rootHz=parseFloat(document.getElementById(`rootHz-${i}`).value)||261.63;
-  s.octaveShift=parseInt(document.getElementById(`octShift-${i}`).value,10)||0;
   s.scaleHz=document.getElementById(`scaleHz-${i}`).value;
   s.ascLabels=document.getElementById(`ascLabels-${i}`).value;
   s.descendHz=document.getElementById(`descendHz-${i}`).value;
@@ -382,10 +504,44 @@ function onScaleFreqEdited(i){
   refreshScaleKeypad(i);
 }
 
+function toggleLocalPlayMode(i){
+  if(isPlaying)return;
+  const s=getActiveScaleList()[i];if(!s)return;
+  s.playMode=(s.playMode==='scale')?'melody':'scale';
+  const btn=document.getElementById(`localModeBtn-${i}`);
+  const isMusic=(s.playMode==='melody');
+  if(btn){
+    btn.textContent=`Mode: ${isMusic?'Music Creator':'Scale'}`;
+    btn.classList.toggle('active',isMusic);
+  }
+  const area=document.getElementById(`melodyArea-${i}`);
+  if(area)area.style.display=isMusic?'flex':'none';
+  if(isMusic&&!instantJump){
+    instantJump=true;
+    const jb=document.getElementById('jumpToggleBtn');
+    jb.textContent='Dot: Instant Jump';jb.classList.add('active');
+  }
+  refreshScaleKeypad(i);
+  buildAllSequences();
+}
+
+function selectLocalDuration(i,dur,btn){
+  const s=getActiveScaleList()[i];if(!s)return;
+  s.selectedDuration=dur;
+  const row=document.getElementById(`rhythmRow-${i}`);
+  if(row)row.querySelectorAll('.dur-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+}
+
+function onLocalOctChange(i,val){
+  const s=getActiveScaleList()[i];if(!s)return;
+  s.selectedOctave=parseInt(val,10)||4;
+}
+
 function refreshScaleKeypad(i){
   const kp=document.getElementById(`keypad-${i}`);
   if(!kp)return;
-  const s=scales[i];
+  const s=getActiveScaleList()[i];if(!s)return;
   const asc=s.scaleHz.split(',').map(v=>parseFloat(v.trim())).filter(n=>!isNaN(n)&&n>0);
   const desc=s.descendHz.split(',').map(v=>parseFloat(v.trim())).filter(n=>!isNaN(n)&&n>0);
   const cnt=Math.max(1,asc.length);
@@ -394,8 +550,6 @@ function refreshScaleKeypad(i){
     const b=document.createElement('button');b.className='pad-btn';b.textContent=`${k}`;
     b.onclick=()=>appendNoteToScore(i,`${k}`);kp.appendChild(b);
   }
-  const ob=document.createElement('button');ob.className='pad-btn';ob.textContent=`${cnt+1}(Oct)`;
-  ob.onclick=()=>appendNoteToScore(i,`${cnt+1}`);kp.appendChild(ob);
   if(desc.length>0){
     for(let k=1;k<=desc.length;k++){
       const db=document.createElement('button');db.className='pad-btn desc-pad';db.textContent=`${k}d`;
@@ -408,13 +562,15 @@ function refreshScaleKeypad(i){
 
 function appendNoteToScore(i,tok){
   if(isPlaying)return;
+  const s=getActiveScaleList()[i];if(!s)return;
   const inp=document.getElementById(`melodySeq-${i}`),cur=inp.value.trim();
-  inp.value=cur?`${cur}, ${tok}:${selectedDuration}`:`${tok}:${selectedDuration}`;
+  const noteStr=(tok==='0')?`0:${s.selectedDuration}`:`${tok}/${s.selectedOctave}:${s.selectedDuration}`;
+  inp.value=cur?`${cur}, ${noteStr}`:noteStr;
   onScaleInput(i);
 }
 function backspaceNote(i){
   if(isPlaying)return;
-  const inp=document.getElementById(`melodySeq-${i}`),p=inp.value.split(',').map(s=>s.trim()).filter(Boolean);
+  const inp=document.getElementById(`melodySeq-${i}`),p=inp.value.split(',').map(x=>x.trim()).filter(Boolean);
   p.pop();inp.value=p.join(', ');onScaleInput(i);
 }
 function clearScore(i){
@@ -423,7 +579,7 @@ function clearScore(i){
 }
 function removeNoteAt(i,idx){
   if(isPlaying)return;
-  const inp=document.getElementById(`melodySeq-${i}`),p=inp.value.split(',').map(s=>s.trim()).filter(Boolean);
+  const inp=document.getElementById(`melodySeq-${i}`),p=inp.value.split(',').map(x=>x.trim()).filter(Boolean);
   p.splice(idx,1);inp.value=p.join(', ');onScaleInput(i);
 }
 
@@ -431,16 +587,6 @@ function syncVisualSettings(){
   uiState.topText=document.getElementById('topBannerText').value;
   uiState.topSize=parseInt(document.getElementById('topTextSize').value,10)||46;
   uiState.topBoxAlpha=parseFloat(document.getElementById('topBoxAlpha').value);
-}
-
-function setLayoutMode(mode){
-  if(isPlaying)return;
-  layoutMode=mode;
-  document.getElementById('layoutSingleBtn').classList.toggle('active',mode==='single');
-  document.getElementById('layoutDualBtn').classList.toggle('active',mode==='dual');
-  document.getElementById('dualOrderRow').style.display=(mode==='dual')?'flex':'none';
-  renderScalePanels();
-  buildAllSequences();
 }
 
 function setDualOrder(order){
@@ -456,20 +602,6 @@ function toggleFinishedDim(){
   document.getElementById('dimPctBtn').textContent=`Top Dim: ${Math.round(finishedTopOpacity*100)}%`;
 }
 
-function setPlayMode(mode){
-  if(isPlaying)return;
-  playMode=mode;
-  document.getElementById('modeScaleBtn').classList.toggle('active',mode==='scale');
-  document.getElementById('modeMelodyBtn').classList.toggle('active',mode==='melody');
-  document.getElementById('sharedRhythmBar').style.display=(mode==='melody')?'flex':'none';
-  instantJump=(mode==='melody');
-  const jb=document.getElementById('jumpToggleBtn');
-  jb.textContent=instantJump?'Dot: Instant Jump':'Dot: Smooth Glide';
-  jb.classList.toggle('active',instantJump);
-  renderScalePanels();
-  buildAllSequences();
-}
-
 function toggleJumpMode(){
   instantJump=!instantJump;
   const b=document.getElementById('jumpToggleBtn');
@@ -481,11 +613,6 @@ function toggleMorphMode(){
   const b=document.getElementById('morphToggleBtn');
   b.textContent=morphNoteByNote?'Morph: Note-by-Note':'Morph: All at Once';
   b.classList.toggle('active',morphNoteByNote);
-}
-function selectDuration(dur,btn){
-  selectedDuration=dur;
-  document.querySelectorAll('.dur-btn').forEach(b=>b.classList.remove('active'));
-  if(btn)btn.classList.add('active');
 }
 
 function rhythmSymbol(d){
@@ -506,7 +633,7 @@ function initAudio(){
 }
 
 function loadScaleBg(i,e){
-  const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),s=scales[i];
+  const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),s=getActiveScaleList()[i];if(!s)return;
   if(f.type.startsWith('video/')){
     s.bgImage=null;if(s.bgVideo){s.bgVideo.pause();s.bgVideo.src='';}
     const v=document.createElement('video');v.src=u;v.loop=true;v.muted=true;v.playsInline=true;
@@ -519,6 +646,7 @@ function loadScaleBg(i,e){
 
 async function loadScaleSf2(i,e){
   const f=e.target.files[0];if(!f)return;
+  const s=getActiveScaleList()[i];if(!s)return;
   const stEl=document.getElementById(`sfStatus-${i}`);
   if(stEl)stEl.textContent='Parsing .sf2...';
   try{
@@ -549,29 +677,37 @@ async function loadScaleSf2(i,e){
       ext.push({audioBuffer:ab,rootHz:440*Math.pow(2,(midi-69)/12),loopStart:(ls-st)/sr,loopEnd:(le-st)/sr,hasLoop:(le>ls+32)&&(le<=en)});
     }
     if(!ext.length)throw new Error('No samples');
-    scales[i].sf2Samples=ext;
-    scales[i].sfStatus=`SF2 (${ext.length})`;
-    if(stEl)stEl.textContent=scales[i].sfStatus;
+    s.sf2Samples=ext;
+    s.sfStatus=`SF2 (${ext.length})`;
+    if(stEl)stEl.textContent=s.sfStatus;
   }catch(err){
-    scales[i].sf2Samples=[];
-    scales[i].sfStatus='SF2 Error';
+    s.sf2Samples=[];
+    s.sfStatus='SF2 Error';
     if(stEl)stEl.textContent='SF2 Error';
   }
 }
+
 function hzToOctavePos(hz,root){let o=Math.log2(hz/root)%1;if(o<-1e-6)o+=1;if(Math.abs(o-1)<1e-6)o=0;return o;}
 
-function buildScaleSequence(s){
+// Detect the MIDI octave number of Root Hz (e.g. 261.63 Hz -> Octave 4)
+function getBaseOctaveFromRoot(rootHz){
+  const midi=69+12*Math.log2(rootHz/440);
+  return Math.floor((midi+0.5)/12)-1;
+}
+
+function buildScaleSequence(s,listIdx){
   const ascRaw=s.scaleHz.split(',').map(v=>parseFloat(v.trim())).filter(n=>!isNaN(n)&&n>0);
   const descRaw=s.descendHz.split(',').map(v=>parseFloat(v.trim())).filter(n=>!isNaN(n)&&n>0);
   const ascLbl=s.ascLabels.split(',').map(x=>x.trim());
   const descLbl=s.descLabels.split(',').map(x=>x.trim());
   if(!ascRaw.length){s.timeline=[];s.allCircleNodes=[];s.polyVertices=[];return;}
 
-  if(layoutMode==='single'){
-    s.cy=1045;s.radius=310;
-  }else{
-    s.cy=(s.idx===0)?685:1465;
+  if(currentPage==='dual'){
+    s.cy=(listIdx===0)?685:1465;
     s.radius=230;
+  }else{
+    s.cy=1045;
+    s.radius=310;
   }
 
   const nodeMap=[];
@@ -604,43 +740,56 @@ function buildScaleSequence(s){
 
   s.allCircleNodes=nodeMap;s.hasCustomDesc=hasD;s.ascSortedVertices=ascVerts;s.descSortedVertices=descVerts;
 
-  const octMult=Math.pow(2,s.octaveShift);
   s.timeline=[];let curB=0;
 
-  if(playMode==='scale'){
+  if(s.playMode==='scale'){
     ascVerts.forEach(v=>{
-      s.timeline.push({circleIndex:v.ci,angle:v.angle,x:cx+s.radius*Math.cos(v.angle),y:s.cy+s.radius*Math.sin(v.angle),hz:v.hz*octMult,startBeat:curB,durationBeats:1,isRest:false,phase:'ascend'});
+      s.timeline.push({circleIndex:v.ci,angle:v.angle,x:cx+s.radius*Math.cos(v.angle),y:s.cy+s.radius*Math.sin(v.angle),hz:v.hz,startBeat:curB,durationBeats:1,isRest:false,phase:'ascend'});
       curB+=1;
     });
-    s.timeline.push({circleIndex:ascVerts[0].ci,angle:-Math.PI/2,x:cx,y:s.cy-s.radius,hz:(s.rootHz*2)*octMult,startBeat:curB,durationBeats:1,isRest:false,phase:'octave'});
+    s.timeline.push({circleIndex:ascVerts[0].ci,angle:-Math.PI/2,x:cx,y:s.cy-s.radius,hz:s.rootHz*2,startBeat:curB,durationBeats:1,isRest:false,phase:'octave'});
     s.octaveCloseBeat=curB;curB+=1;
     descSteps.forEach(st=>{
-      s.timeline.push({circleIndex:st.circleIndex,angle:st.angle,x:cx+s.radius*Math.cos(st.angle),y:s.cy+s.radius*Math.sin(st.angle),hz:st.hz*octMult,startBeat:curB,durationBeats:1,isRest:false,phase:'descend'});
+      s.timeline.push({circleIndex:st.circleIndex,angle:st.angle,x:cx+s.radius*Math.cos(st.angle),y:s.cy+s.radius*Math.sin(st.angle),hz:st.hz,startBeat:curB,durationBeats:1,isRest:false,phase:'descend'});
       curB+=1;
     });
     s.totalBeats=curB;
   }else{
+    const baseOct=getBaseOctaveFromRoot(s.rootHz);
     const tokens=s.melodySeq.split(',').map(t=>t.trim()).filter(Boolean);
-    const staff=document.getElementById(`staff-${s.idx}`);
+    const staff=document.getElementById(`staff-${listIdx}`);
     if(staff)staff.innerHTML='<div class="staff-line"></div>';
     tokens.forEach((tok,ti)=>{
-      const p=tok.split(':'),code=p[0].trim().toLowerCase(),dur=parseFloat(p[1])||1;
-      const isD=code.endsWith('d'),deg=parseInt(isD?code.slice(0,-1):code,10);
+      const p=tok.split(':'),rawNote=p[0].trim().toLowerCase(),dur=parseFloat(p[1])||1;
+      const slashParts=rawNote.split('/');
+      const code=slashParts[0];
+      const explicitOct=(slashParts.length>1)?parseInt(slashParts[1],10):null;
+      const isD=code.endsWith('d');
+      const deg=parseInt(isD?code.slice(0,-1):code,10);
+
       if(staff){
         const nd=document.createElement('div');
         nd.className='staff-note'+(deg===0?' rest':'')+(isD?' desc-note':'');
-        nd.id=`staff-note-${s.idx}-${ti}`;nd.style.width=`${Math.max(36,dur*50)}px`;nd.onclick=()=>removeNoteAt(s.idx,ti);
-        nd.innerHTML=`<div class="rhythm-glyph">${deg===0?'𝄽':rhythmSymbol(dur)}</div><div class="num-head">${deg===0?'0':(isD?deg+'d':deg)}</div><div class="beat-tag">${formatBeatTag(dur)}</div>`;
+        nd.id=`staff-note-${listIdx}-${ti}`;nd.style.width=`${Math.max(40,dur*52)}px`;nd.onclick=()=>removeNoteAt(listIdx,ti);
+        const headText=(deg===0)?'0':(explicitOct!==null&&!isNaN(explicitOct)?`${isD?deg+'d':deg}/${explicitOct}`:(isD?deg+'d':deg));
+        nd.innerHTML=`<div class="rhythm-glyph">${deg===0?'𝄽':rhythmSymbol(dur)}</div><div class="num-head">${headText}</div><div class="beat-tag">${formatBeatTag(dur)}</div>`;
         staff.appendChild(nd);
       }
+
       if(deg===0||isNaN(deg)){
         const prev=s.timeline.length?s.timeline[s.timeline.length-1]:{angle:nodeMap[ascIdx[0]].angle,x:cx+s.radius*nodeMap[ascIdx[0]].cos,y:s.cy+s.radius*nodeMap[ascIdx[0]].sin};
         s.timeline.push({circleIndex:-1,angle:prev.angle,x:prev.x,y:prev.y,hz:0,startBeat:curB,durationBeats:dur,isRest:true,phase:'melody',isDescNote:false,staffIndex:ti});
       }else{
         const pool=(isD&&descIdx.length)?descIdx:ascIdx,plen=pool.length;
-        const octOff=Math.floor((deg-1)/plen),wIdx=((deg-1)%plen+plen)%plen,ci=pool[wIdx];
+        const wIdx=((deg-1)%plen+plen)%plen,ci=pool[wIdx];
         const ndObj=nodeMap[ci];
-        s.timeline.push({circleIndex:ci,angle:ndObj.angle,x:cx+s.radius*ndObj.cos,y:s.cy+s.radius*ndObj.sin,hz:(ndObj.hz*Math.pow(2,octOff))*octMult,startBeat:curB,durationBeats:dur,isRest:false,phase:'melody',isDescNote:isD,staffIndex:ti});
+        let octDiff=Math.floor((deg-1)/plen);
+        if(explicitOct!==null&&!isNaN(explicitOct)){
+          // Account for notes inside the scale that already sit above the octave wrap
+          const nodeOctExtra=Math.floor(Math.log2(ndObj.hz/s.rootHz)+1e-6);
+          octDiff=(explicitOct-baseOct)-nodeOctExtra;
+        }
+        s.timeline.push({circleIndex:ci,angle:ndObj.angle,x:cx+s.radius*ndObj.cos,y:s.cy+s.radius*ndObj.sin,hz:ndObj.hz*Math.pow(2,octDiff),startBeat:curB,durationBeats:dur,isRest:false,phase:'melody',isDescNote:isD,staffIndex:ti});
       }
       curB+=dur;
     });
@@ -648,8 +797,8 @@ function buildScaleSequence(s){
   }
 }
 
-function resetScalePlaybackState(s){
-  const isMelody=(playMode==='melody');
+function resetScalePlaybackState(s,listIdx){
+  const isMelody=(s.playMode==='melody');
   s.polygonCompleted=isMelody;
   s.fillOpacity=isMelody?0.18:0;
   s.activeCircleIndex=-1;
@@ -673,7 +822,7 @@ function resetScalePlaybackState(s){
       n.revealed=false;n.opacity=0;n.targetOpacity=0;n.activeLabel=n.ascLabel||n.descLabel;
     }
   });
-  document.querySelectorAll(`[id^="staff-note-${s.idx}-"]`).forEach(el=>el.classList.remove('playing'));
+  document.querySelectorAll(`[id^="staff-note-${listIdx}-"]`).forEach(el=>el.classList.remove('playing'));
 }
 
 function buildAllSequences(){
@@ -683,19 +832,26 @@ function buildAllSequences(){
   uiState.topSize=parseInt(document.getElementById('topTextSize').value,10)||46;
   uiState.topBoxAlpha=parseFloat(document.getElementById('topBoxAlpha').value);
 
-  const count=(layoutMode==='dual')?2:1;
-  for(let i=0;i<count;i++){
-    buildScaleSequence(scales[i]);
-    resetScalePlaybackState(scales[i]);
-  }
-  scales[0].startOffsetBeats=0;
-  if(count===2){
-    scales[1].startOffsetBeats=(dualOrder==='seq')?(scales[0].totalBeats+1):0;
-  }
+  const list=getActiveScaleList();
+  let runningBeat=0;
+  list.forEach((s,i)=>{
+    buildScaleSequence(s,i);
+    resetScalePlaybackState(s,i);
+    if(currentPage==='single'){
+      s.startOffsetBeats=0;
+    }else if(currentPage==='dual'){
+      s.startOffsetBeats=(i===0)?0:((dualOrder==='seq')?(list[0].totalBeats+1):0);
+    }else{
+      // Multi-Scale Video: play each scale sequentially with a 1-beat pause in between
+      s.startOffsetBeats=runningBeat;
+      runningBeat+=s.totalBeats+1;
+    }
+  });
   bgFadeAlpha=0;
+  activeMultiIdx=0;
 }
 
-function playScaleTone(s,hz,durB){
+function playScaleTone(s,listIdx,hz,durB){
   if(!hz||hz<=0)return;initAudio();
   const dur=(60/bpm)*Math.max(0.10,durB),now=audioCtx.currentTime;
   if(s.sf2Samples.length){
@@ -708,7 +864,7 @@ function playScaleTone(s,hz,durB){
     src.start(now);src.stop(now+dur*1.3);return;
   }
   const osc=audioCtx.createOscillator(),g=audioCtx.createGain();
-  osc.type=(s.idx===0)?'triangle':'sine';
+  osc.type=(listIdx===1&&currentPage==='dual')?'sine':'triangle';
   osc.frequency.setValueAtTime(hz,now);
   g.gain.setValueAtTime(.22,now);g.gain.exponentialRampToValueAtTime(.001,now+dur*1.15);
   osc.connect(g);g.connect(audioCtx.destination);
@@ -750,7 +906,7 @@ function morphWholePolygon(s,toDesc){
   });
 }
 
-function triggerScaleStep(s,idx){
+function triggerScaleStep(s,listIdx,idx){
   const st=s.timeline[idx];if(!st)return;
   if(s.hasCustomDesc){
     if(st.phase==='descend'){
@@ -759,9 +915,9 @@ function triggerScaleStep(s,idx){
       if(morphNoteByNote)morphSingleVertex(s,st.circleIndex,st.isDescNote);else morphWholePolygon(s,st.isDescNote);
     }
   }
-  document.querySelectorAll(`[id^="staff-note-${s.idx}-"]`).forEach(el=>el.classList.remove('playing'));
+  document.querySelectorAll(`[id^="staff-note-${listIdx}-"]`).forEach(el=>el.classList.remove('playing'));
   if(st.staffIndex!==undefined){
-    const ne=document.getElementById(`staff-note-${s.idx}-${st.staffIndex}`);
+    const ne=document.getElementById(`staff-note-${listIdx}-${st.staffIndex}`);
     if(ne)ne.classList.add('playing');
   }
   if(st.isRest){s.activeCircleIndex=-1;return;}
@@ -771,28 +927,29 @@ function triggerScaleStep(s,idx){
     nd.revealed=true;nd.targetOpacity=1;
     nd.activeLabel=(st.phase==='descend'||st.isDescNote)?(nd.descLabel||nd.ascLabel):(nd.ascLabel||nd.descLabel);
   }
-  playScaleTone(s,st.hz,st.durationBeats);
+  playScaleTone(s,listIdx,st.hz,st.durationBeats);
 }
-function startPlayback(){
+  function startPlayback(){
   isPlaying=false;
   buildAllSequences();
-  const count=(layoutMode==='dual')?2:1;
+  const list=getActiveScaleList();
   let anyNotes=false;
-  for(let i=0;i<count;i++)if(scales[i].timeline.length>0)anyNotes=true;
+  list.forEach(s=>{if(s.timeline.length>0)anyNotes=true;});
   if(!anyNotes)return;
 
   isPlaying=true;
   startTime=performance.now();
   bgFadeAlpha=0;
-  for(let i=0;i<count;i++){
-    const s=scales[i];
-    s.polygonCompleted=(playMode==='melody');
-    s.fillOpacity=(playMode==='melody')?0.18:0;
+  activeMultiIdx=0;
+  list.forEach(s=>{
+    const isMelody=(s.playMode==='melody');
+    s.polygonCompleted=isMelody;
+    s.fillOpacity=isMelody?0.18:0;
     s.activeCircleIndex=-1;
     s.lastTriggeredStep=-1;
     s.visualOpacity=1;
     s.targetVisualOpacity=1;
-  }
+  });
 }
 
 function drawFullCover(m,mw,mh,alpha){
@@ -807,7 +964,7 @@ function drawFullCover(m,mw,mh,alpha){
 }
 
 function drawScaleFullBg(s,alpha){
-  if(alpha<=0.005)return;
+  if(!s||alpha<=0.005)return;
   if(s.bgVideo&&s.bgVideo.readyState>=2){
     drawFullCover(s.bgVideo,s.bgVideo.videoWidth,s.bgVideo.videoHeight,alpha);
   }else if(s.bgImage){
@@ -822,7 +979,30 @@ function drawScaleFullBg(s,alpha){
   }
 }
 
-function renderSingleCircle(s,eb,isMasterPlaying){
+function drawTopBanner(textStr){
+  if(textStr.trim().length>0||uiState.topBoxAlpha>0){
+    const lines=textStr.split('\n'),lh=uiState.topSize*1.3,boxH=Math.max(140,lines.length*lh+88),boxY=145;
+    if(uiState.topBoxAlpha>0){
+      ctx.fillStyle=`rgba(0,0,0,${uiState.topBoxAlpha})`;
+      ctx.fillRect(0,boxY,W,boxH);
+    }
+    if(textStr.trim().length>0){
+      ctx.save();
+      ctx.font=`900 ${uiState.topSize}px ${customFontFamily}`;
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+      ctx.lineWidth=Math.max(5,Math.round(uiState.topSize*.14));
+      ctx.strokeStyle='#000';ctx.fillStyle='#fff';
+      const sy=boxY+(boxH-lines.length*lh)/2+lh/2;
+      lines.forEach((l,k)=>{
+        ctx.strokeText(l,cx,sy+k*lh);
+        ctx.fillText(l,cx,sy+k*lh);
+      });
+      ctx.restore();
+    }
+  }
+}
+
+function renderSingleCircle(s,listIdx,eb,isMasterPlaying){
   if(Math.abs(s.targetVisualOpacity-s.visualOpacity)>0.005){
     s.visualOpacity+=(s.targetVisualOpacity-s.visualOpacity)*0.12;
   }else{
@@ -844,22 +1024,22 @@ function renderSingleCircle(s,eb,isMasterPlaying){
       if(fi!==-1){
         curIdx=fi;
         if(curIdx>s.lastTriggeredStep){
-          for(let stp=s.lastTriggeredStep+1;stp<=curIdx;stp++)triggerScaleStep(s,stp);
+          for(let stp=s.lastTriggeredStep+1;stp<=curIdx;stp++)triggerScaleStep(s,listIdx,stp);
           s.lastTriggeredStep=curIdx;
         }
         const c=s.timeline[curIdx];
-        if(playMode==='scale'&&localBeat>=s.octaveCloseBeat)s.polygonCompleted=true;
+        if(s.playMode==='scale'&&localBeat>=s.octaveCloseBeat)s.polygonCompleted=true;
         if(instantJump){
           dotPos={x:c.x,y:c.y};
         }else{
           const nx=s.timeline[Math.min(curIdx+1,s.timeline.length-1)];
           const lp=Math.min(1,Math.max(0,(localBeat-c.startBeat)/c.durationBeats));
-          const itp=(curIdx===s.timeline.length-1&&playMode==='melody')?0:lp;
+          const itp=(curIdx===s.timeline.length-1&&s.playMode==='melody')?0:lp;
           dotPos={x:c.x+(nx.x-c.x)*itp,y:c.y+(nx.y-c.y)*itp};
           s.trail.push({x:dotPos.x,y:dotPos.y,alpha:.85});
         }
       }else{
-        for(let stp=s.lastTriggeredStep+1;stp<s.timeline.length;stp++)triggerScaleStep(s,stp);
+        for(let stp=s.lastTriggeredStep+1;stp<s.timeline.length;stp++)triggerScaleStep(s,listIdx,stp);
         s.lastTriggeredStep=s.timeline.length;
         s.polygonCompleted=true;
         scaleFinished=true;
@@ -881,9 +1061,11 @@ function renderSingleCircle(s,eb,isMasterPlaying){
   ctx.save();
   ctx.globalAlpha=Math.max(0.05,Math.min(1,s.visualOpacity));
 
+  // 1. Outer Reference Ring
   ctx.beginPath();ctx.arc(cx,s.cy,s.radius,0,Math.PI*2);
   ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=3;ctx.stroke();
 
+  // 2. Polygon Fill & Stroke
   if(s.polyVertices.length>1){
     ctx.strokeStyle=s.color;ctx.lineWidth=6;ctx.lineJoin='round';ctx.lineCap='round';
     if(s.polygonCompleted){
@@ -905,6 +1087,7 @@ function renderSingleCircle(s,eb,isMasterPlaying){
     }
   }
 
+  // 3. Center Circle Text (Rendered ON TOP of the Polygon)
   if(s.centerText.trim().length>0){
     const cl=s.centerText.split('\n'),clh=s.centerSize*1.28,csy=s.cy-(cl.length*clh)/2+clh/2;
     ctx.font=`900 ${s.centerSize}px ${customFontFamily}`;
@@ -917,6 +1100,7 @@ function renderSingleCircle(s,eb,isMasterPlaying){
     });
   }
 
+  // 4. Dot Fading Trail
   for(let k=s.trail.length-1;k>=0;k--){
     const t=s.trail[k];t.alpha*=0.88;
     if(t.alpha<0.04){s.trail.splice(k,1);continue;}
@@ -924,8 +1108,9 @@ function renderSingleCircle(s,eb,isMasterPlaying){
     ctx.fillStyle=`rgba(255,255,255,${t.alpha*.45})`;ctx.fill();
   }
 
-  const labelOffset=(layoutMode==='dual')?62:78;
-  const labelFontSize=(layoutMode==='dual')?29:34;
+  // 5. Outer Scale Labels
+  const labelOffset=(currentPage==='dual')?62:78;
+  const labelFontSize=(currentPage==='dual')?29:34;
   ctx.font=`900 ${labelFontSize}px ${customFontFamily}`;
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=6;
 
@@ -948,6 +1133,7 @@ function renderSingleCircle(s,eb,isMasterPlaying){
     }
   }
 
+  // 6. Glowing White Traveler Dot
   ctx.globalAlpha=Math.max(0.05,Math.min(1,s.visualOpacity));
   if(dotPos)ctx.drawImage(dotSprite,dotPos.x-36,dotPos.y-36);
 
@@ -961,67 +1147,63 @@ function animate(now){
 
   const eb=isPlaying?(now-startTime)/((60/bpm)*1000):0;
 
-  if(layoutMode==='single'){
-    drawScaleFullBg(scales[0],1);
-  }else{
-    const targetBg=(isPlaying&&dualOrder==='seq'&&eb>=scales[0].totalBeats)?1:0;
-    const targetAlpha=(targetBg===1)?1:0;
-    if(Math.abs(targetAlpha-bgFadeAlpha)>0.01){
-      bgFadeAlpha+=(targetAlpha-bgFadeAlpha)*0.12;
-    }else{
-      bgFadeAlpha=targetAlpha;
-    }
-    const s1HasBg=!!(scales[0].bgImage||scales[0].bgVideo);
-    const s2HasBg=!!(scales[1].bgImage||scales[1].bgVideo);
-
-    if(s1HasBg&&s2HasBg){
-      drawScaleFullBg(scales[0],1-bgFadeAlpha);
-      drawScaleFullBg(scales[1],bgFadeAlpha);
-    }else if(s1HasBg){
-      drawScaleFullBg(scales[0],1);
-    }else if(s2HasBg){
-      drawScaleFullBg(scales[1],1);
-    }
-  }
-
-  if(uiState.topText.trim().length>0||uiState.topBoxAlpha>0){
-    const lines=uiState.topText.split('\n'),lh=uiState.topSize*1.3,boxH=Math.max(140,lines.length*lh+88),boxY=145;
-    if(uiState.topBoxAlpha>0){
-      ctx.fillStyle=`rgba(0,0,0,${uiState.topBoxAlpha})`;
-      ctx.fillRect(0,boxY,W,boxH);
-    }
-    if(uiState.topText.trim().length>0){
-      ctx.save();
-      ctx.font=`900 ${uiState.topSize}px ${customFontFamily}`;
-      ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
-      ctx.lineWidth=Math.max(5,Math.round(uiState.topSize*.14));
-      ctx.strokeStyle='#000';ctx.fillStyle='#fff';
-      const sy=boxY+(boxH-lines.length*lh)/2+lh/2;
-      lines.forEach((l,k)=>{
-        ctx.strokeText(l,cx,sy+k*lh);
-        ctx.fillText(l,cx,sy+k*lh);
-      });
-      ctx.restore();
-    }
-  }
-
-  if(layoutMode==='single'){
-    const done0=renderSingleCircle(scales[0],eb,isPlaying);
-    if(isPlaying&&done0&&eb>=scales[0].totalBeats+0.5){
+  if(currentPage==='single'){
+    drawScaleFullBg(singleScale,1);
+    drawTopBanner(uiState.topText);
+    const done0=renderSingleCircle(singleScale,0,eb,isPlaying);
+    if(isPlaying&&done0&&eb>=singleScale.totalBeats+0.5){
       isPlaying=false;
-      scales[0].trail=[];
+      singleScale.trail=[];
+      document.querySelectorAll('.staff-note').forEach(el=>el.classList.remove('playing'));
+    }
+  }else if(currentPage==='dual'){
+    const targetBg=(isPlaying&&dualOrder==='seq'&&eb>=dualScales[0].totalBeats)?1:0;
+    const targetAlpha=(targetBg===1)?1:0;
+    if(Math.abs(targetAlpha-bgFadeAlpha)>0.01)bgFadeAlpha+=(targetAlpha-bgFadeAlpha)*0.12;
+    else bgFadeAlpha=targetAlpha;
+
+    const s1HasBg=!!(dualScales[0].bgImage||dualScales[0].bgVideo);
+    const s2HasBg=!!(dualScales[1].bgImage||dualScales[1].bgVideo);
+    if(s1HasBg&&s2HasBg){
+      drawScaleFullBg(dualScales[0],1-bgFadeAlpha);
+      drawScaleFullBg(dualScales[1],bgFadeAlpha);
+    }else if(s1HasBg){
+      drawScaleFullBg(dualScales[0],1);
+    }else if(s2HasBg){
+      drawScaleFullBg(dualScales[1],1);
+    }
+
+    drawTopBanner(uiState.topText);
+    const done0=renderSingleCircle(dualScales[0],0,eb,isPlaying);
+    if(isPlaying&&dualOrder==='seq'&&done0){
+      dualScales[0].targetVisualOpacity=finishedTopOpacity;
+    }
+    const done1=renderSingleCircle(dualScales[1],1,eb,isPlaying);
+    const maxEnd=Math.max(dualScales[0].startOffsetBeats+dualScales[0].totalBeats,dualScales[1].startOffsetBeats+dualScales[1].totalBeats);
+    if(isPlaying&&done0&&done1&&eb>=maxEnd+0.5){
+      isPlaying=false;
+      dualScales[0].trail=[];dualScales[1].trail=[];
       document.querySelectorAll('.staff-note').forEach(el=>el.classList.remove('playing'));
     }
   }else{
-    const done0=renderSingleCircle(scales[0],eb,isPlaying);
-    if(isPlaying&&dualOrder==='seq'&&done0){
-      scales[0].targetVisualOpacity=finishedTopOpacity;
+    // Multi-Scale Continuous Video (1 Circle switching cleanly from Scale 1 -> Scale 2 -> Scale N)
+    let curIdx=0;
+    if(isPlaying){
+      for(let k=0;k<multiScales.length;k++){
+        const sc=multiScales[k];
+        if(eb>=sc.startOffsetBeats-0.5){curIdx=k;}
+      }
     }
-    const done1=renderSingleCircle(scales[1],eb,isPlaying);
-    const maxEnd=Math.max(scales[0].startOffsetBeats+scales[0].totalBeats,scales[1].startOffsetBeats+scales[1].totalBeats);
-    if(isPlaying&&done0&&done1&&eb>=maxEnd+0.5){
+    activeMultiIdx=curIdx;
+    const activeSc=multiScales[activeMultiIdx]||multiScales[0];
+    drawScaleFullBg(activeSc,1);
+    drawTopBanner(activeSc.bannerText);
+    const doneCur=renderSingleCircle(activeSc,activeMultiIdx,eb,isPlaying);
+
+    const lastSc=multiScales[multiScales.length-1];
+    if(isPlaying&&lastSc&&eb>=lastSc.startOffsetBeats+lastSc.totalBeats+0.5){
       isPlaying=false;
-      scales[0].trail=[];scales[1].trail=[];
+      multiScales.forEach(sc=>sc.trail=[]);
       document.querySelectorAll('.staff-note').forEach(el=>el.classList.remove('playing'));
     }
   }
