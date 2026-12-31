@@ -941,14 +941,15 @@ function triggerScaleStep(s,listIdx,idx){
   startTime=performance.now();
   bgFadeAlpha=0;
   activeMultiIdx=0;
-  list.forEach(s=>{
+  list.forEach((s,k)=>{
     const isMelody=(s.playMode==='melody');
     s.polygonCompleted=isMelody;
     s.fillOpacity=isMelody?0.18:0;
     s.activeCircleIndex=-1;
     s.lastTriggeredStep=-1;
-    s.visualOpacity=1;
-    s.targetVisualOpacity=1;
+    const initOp=(currentPage==='multi'&&k>0)?0:1;
+    s.visualOpacity=initOp;
+    s.targetVisualOpacity=initOp;
   });
 }
 
@@ -1058,14 +1059,15 @@ function renderSingleCircle(s,listIdx,eb,isMasterPlaying){
   }
   if(s.polygonCompleted&&s.fillOpacity<0.18)s.fillOpacity=Math.min(0.18,s.fillOpacity+0.015);
 
-  ctx.save();
-  ctx.globalAlpha=Math.max(0.05,Math.min(1,s.visualOpacity));
+  const baseAlpha=Math.max(0,Math.min(1,s.visualOpacity));
+  if(baseAlpha<=0.005)return scaleFinished;
 
-  // 1. Outer Reference Ring
+  ctx.save();
+  ctx.globalAlpha=baseAlpha;
+
   ctx.beginPath();ctx.arc(cx,s.cy,s.radius,0,Math.PI*2);
   ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=3;ctx.stroke();
 
-  // 2. Polygon Fill & Stroke
   if(s.polyVertices.length>1){
     ctx.strokeStyle=s.color;ctx.lineWidth=6;ctx.lineJoin='round';ctx.lineCap='round';
     if(s.polygonCompleted){
@@ -1087,7 +1089,6 @@ function renderSingleCircle(s,listIdx,eb,isMasterPlaying){
     }
   }
 
-  // 3. Center Circle Text (Rendered ON TOP of the Polygon)
   if(s.centerText.trim().length>0){
     const cl=s.centerText.split('\n'),clh=s.centerSize*1.28,csy=s.cy-(cl.length*clh)/2+clh/2;
     ctx.font=`900 ${s.centerSize}px ${customFontFamily}`;
@@ -1100,7 +1101,6 @@ function renderSingleCircle(s,listIdx,eb,isMasterPlaying){
     });
   }
 
-  // 4. Dot Fading Trail
   for(let k=s.trail.length-1;k>=0;k--){
     const t=s.trail[k];t.alpha*=0.88;
     if(t.alpha<0.04){s.trail.splice(k,1);continue;}
@@ -1108,7 +1108,6 @@ function renderSingleCircle(s,listIdx,eb,isMasterPlaying){
     ctx.fillStyle=`rgba(255,255,255,${t.alpha*.45})`;ctx.fill();
   }
 
-  // 5. Outer Scale Labels
   const labelOffset=(currentPage==='dual')?62:78;
   const labelFontSize=(currentPage==='dual')?29:34;
   ctx.font=`900 ${labelFontSize}px ${customFontFamily}`;
@@ -1123,7 +1122,7 @@ function renderSingleCircle(s,listIdx,eb,isMasterPlaying){
 
     const lx=cx+(s.radius+labelOffset)*nd.cos,ly=s.cy+(s.radius+labelOffset)*nd.sin;
     const act=(idx===s.activeCircleIndex);
-    ctx.globalAlpha=Math.max(0,Math.min(1,nd.opacity*s.visualOpacity));
+    ctx.globalAlpha=Math.max(0,Math.min(1,nd.opacity*baseAlpha));
     ctx.strokeStyle='#000';ctx.strokeText(nd.activeLabel,lx,ly);
     if(act){
       ctx.fillStyle=`rgba(${s.rgb},0.35)`;ctx.fillText(nd.activeLabel,lx,ly);
@@ -1133,8 +1132,7 @@ function renderSingleCircle(s,listIdx,eb,isMasterPlaying){
     }
   }
 
-  // 6. Glowing White Traveler Dot
-  ctx.globalAlpha=Math.max(0.05,Math.min(1,s.visualOpacity));
+  ctx.globalAlpha=baseAlpha;
   if(dotPos)ctx.drawImage(dotSprite,dotPos.x-36,dotPos.y-36);
 
   ctx.restore();
@@ -1186,19 +1184,42 @@ function animate(now){
       document.querySelectorAll('.staff-note').forEach(el=>el.classList.remove('playing'));
     }
   }else{
-    // Multi-Scale Continuous Video (1 Circle switching cleanly from Scale 1 -> Scale 2 -> Scale N)
     let curIdx=0;
     if(isPlaying){
       for(let k=0;k<multiScales.length;k++){
         const sc=multiScales[k];
-        if(eb>=sc.startOffsetBeats-0.5){curIdx=k;}
+        if(eb>=sc.startOffsetBeats-0.65){curIdx=k;}
       }
     }
     activeMultiIdx=curIdx;
-    const activeSc=multiScales[activeMultiIdx]||multiScales[0];
-    drawScaleFullBg(activeSc,1);
-    drawTopBanner(activeSc.bannerText);
-    const doneCur=renderSingleCircle(activeSc,activeMultiIdx,eb,isPlaying);
+
+    multiScales.forEach((sc,k)=>{
+      sc.targetVisualOpacity=(k===curIdx)?1:0;
+      if(Math.abs(sc.targetVisualOpacity-sc.visualOpacity)>0.005){
+        sc.visualOpacity+=(sc.targetVisualOpacity-sc.visualOpacity)*0.14;
+      }else{
+        sc.visualOpacity=sc.targetVisualOpacity;
+      }
+    });
+
+    multiScales.forEach(sc=>{
+      if(sc.visualOpacity>0.01)drawScaleFullBg(sc,sc.visualOpacity);
+    });
+
+    multiScales.forEach(sc=>{
+      if(sc.visualOpacity>0.01){
+        ctx.save();
+        ctx.globalAlpha=sc.visualOpacity;
+        drawTopBanner(sc.bannerText);
+        ctx.restore();
+      }
+    });
+
+    multiScales.forEach((sc,k)=>{
+      if(sc.visualOpacity>0.01||k===curIdx){
+        renderSingleCircle(sc,k,eb,isPlaying);
+      }
+    });
 
     const lastSc=multiScales[multiScales.length-1];
     if(isPlaying&&lastSc&&eb>=lastSc.startOffsetBeats+lastSc.totalBeats+0.5){
