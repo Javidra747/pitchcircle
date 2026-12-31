@@ -1029,6 +1029,16 @@ function renderSingleCircle(s,listIdx,eb,isMasterPlaying){
           s.lastTriggeredStep=curIdx;
         }
         const c=s.timeline[curIdx];
+        const noteProgress=(localBeat-c.startBeat)/c.durationBeats;
+        const nextStep=s.timeline[curIdx+1];
+        const repeatsSameNote=(nextStep&&!nextStep.isRest&&nextStep.circleIndex===c.circleIndex);
+        if(repeatsSameNote&&noteProgress>=0.82){
+          s.activeCircleIndex=-1;
+        }else if(!c.isRest){
+          s.activeCircleIndex=c.circleIndex;
+        }
+        if(s.playMode==='scale'&&localBeat>=s.octaveCloseBeat)s.polygonCompleted=true;
+
         if(s.playMode==='scale'&&localBeat>=s.octaveCloseBeat)s.polygonCompleted=true;
         if(instantJump){
           dotPos={x:c.x,y:c.y};
