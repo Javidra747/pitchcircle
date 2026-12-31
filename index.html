@@ -6,8 +6,10 @@
 <meta name="theme-color" content="#0f1118">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Pitch Circle Studio</title>
 <link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Pitch Circle Studio</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0f1118;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:12px;gap:10px}
@@ -58,7 +60,6 @@ canvas{display:block;width:100%;height:100%}
 </head>
 <body>
 
-<!-- 1. Global Layout, Banner & Playback Controls -->
 <div class="panel">
   <div class="section-label">Global Layout, Top Banner & Playback Controls</div>
   <div class="row">
@@ -105,7 +106,6 @@ canvas{display:block;width:100%;height:100%}
   </div>
 </div>
 
-<!-- 2. Note + Octave to Frequency Converter -->
 <div class="panel">
   <div class="section-label">Note & Octave → Frequency (Hz) Converter</div>
   <div class="row">
@@ -127,14 +127,12 @@ canvas{display:block;width:100%;height:100%}
   </div>
 </div>
 
-<!-- 3. Local Circle Settings Dropdowns -->
 <div id="scalesContainer" style="width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px"></div>
 
-<!-- 4. Preview Button Placed Right Above the Preview Canvas -->
 <button class="primary" id="playBtn" onclick="startPlayback()">▶ Preview</button>
 
 <div class="canvas-wrap"><canvas id="canvas" width="1080" height="1920"></canvas></div>
-<div class="hint" id="statusText">Uploaded .ttf fonts stay saved permanently • 1-beat pause between Top & Bottom scales</div>
+<div class="hint" id="statusText">PWA Ready • Uploaded .ttf fonts stay saved permanently</div>
 <script>
 const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d',{alpha:false});
 const W=1080,H=1920,cx=W/2;
@@ -161,7 +159,6 @@ let isPlaying=false,startTime=0,audioCtx=null;
 let bgFadeAlpha=0;
 let uiState={topText:'C Melodic Minor',topSize:46,topBoxAlpha:0.6};
 
-// --- Permanent Font Storage via IndexedDB (So you never need to re-upload your .ttf) ---
 const FONT_DB_NAME='PitchCircleFontDB';
 const FONT_STORE='fonts';
 
@@ -221,32 +218,6 @@ async function clearSavedFont(){
   document.getElementById('clearFontBtn').style.display='none';
   document.getElementById('statusText').textContent='Cleared saved font';
 }
-
-// --- PWA Manifest & Icon Setup (Allows "Add to Home Screen / Install App" when hosted) ---
-(function setupPWA(){
-  try{
-    const ic=document.createElement('canvas');ic.width=192;ic.height=192;
-    const ictx=ic.getContext('2d');
-    ictx.fillStyle='#0f1118';ictx.fillRect(0,0,192,192);
-    ictx.strokeStyle='#00f0ff';ictx.lineWidth=10;
-    ictx.beginPath();ictx.arc(96,96,62,0,Math.PI*2);ictx.stroke();
-    ictx.fillStyle='#fff';ictx.beginPath();ictx.arc(96,34,12,0,Math.PI*2);ictx.fill();
-    const iconUrl=ic.toDataURL('image/png');
-    const manifest={
-      name:'Pitch Circle Studio',
-      short_name:'PitchCircle',
-      start_url:'.',
-      display:'standalone',
-      background_color:'#0f1118',
-      theme_color:'#0f1118',
-      icons:[{src:iconUrl,sizes:'192x192',type:'image/png'}]
-    };
-    const blob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
-    const link=document.createElement('link');
-    link.rel='manifest';link.href=URL.createObjectURL(blob);
-    document.head.appendChild(link);
-  }catch(e){}
-})();
 
 function createScaleState(idx){
   const isTop=(idx===0);
@@ -719,7 +690,6 @@ function buildAllSequences(){
   }
   scales[0].startOffsetBeats=0;
   if(count===2){
-    // Wait 1 full beat of the BPM after Scale 1 finishes before starting Scale 2
     scales[1].startOffsetBeats=(dualOrder==='seq')?(scales[0].totalBeats+1):0;
   }
   bgFadeAlpha=0;
@@ -911,11 +881,9 @@ function renderSingleCircle(s,eb,isMasterPlaying){
   ctx.save();
   ctx.globalAlpha=Math.max(0.05,Math.min(1,s.visualOpacity));
 
-  // 1. Outer Reference Ring
   ctx.beginPath();ctx.arc(cx,s.cy,s.radius,0,Math.PI*2);
   ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=3;ctx.stroke();
 
-  // 2. Polygon Fill & Stroke
   if(s.polyVertices.length>1){
     ctx.strokeStyle=s.color;ctx.lineWidth=6;ctx.lineJoin='round';ctx.lineCap='round';
     if(s.polygonCompleted){
@@ -937,7 +905,6 @@ function renderSingleCircle(s,eb,isMasterPlaying){
     }
   }
 
-  // 3. Center Circle Text (Rendered ON TOP of the Polygon)
   if(s.centerText.trim().length>0){
     const cl=s.centerText.split('\n'),clh=s.centerSize*1.28,csy=s.cy-(cl.length*clh)/2+clh/2;
     ctx.font=`900 ${s.centerSize}px ${customFontFamily}`;
@@ -950,7 +917,6 @@ function renderSingleCircle(s,eb,isMasterPlaying){
     });
   }
 
-  // 4. Dot Fading Trail
   for(let k=s.trail.length-1;k>=0;k--){
     const t=s.trail[k];t.alpha*=0.88;
     if(t.alpha<0.04){s.trail.splice(k,1);continue;}
@@ -958,7 +924,6 @@ function renderSingleCircle(s,eb,isMasterPlaying){
     ctx.fillStyle=`rgba(255,255,255,${t.alpha*.45})`;ctx.fill();
   }
 
-  // 5. Outer Scale Labels
   const labelOffset=(layoutMode==='dual')?62:78;
   const labelFontSize=(layoutMode==='dual')?29:34;
   ctx.font=`900 ${labelFontSize}px ${customFontFamily}`;
@@ -983,7 +948,6 @@ function renderSingleCircle(s,eb,isMasterPlaying){
     }
   }
 
-  // 6. Glowing White Traveler Dot
   ctx.globalAlpha=Math.max(0.05,Math.min(1,s.visualOpacity));
   if(dotPos)ctx.drawImage(dotSprite,dotPos.x-36,dotPos.y-36);
 
@@ -997,7 +961,6 @@ function animate(now){
 
   const eb=isPlaying?(now-startTime)/((60/bpm)*1000):0;
 
-  // 1. Full-Screen Background (Crossfades smoothly during the 1-beat pause into Scale 2)
   if(layoutMode==='single'){
     drawScaleFullBg(scales[0],1);
   }else{
@@ -1021,7 +984,6 @@ function animate(now){
     }
   }
 
-  // 2. Top Full-Width Semi-Transparent Black Banner
   if(uiState.topText.trim().length>0||uiState.topBoxAlpha>0){
     const lines=uiState.topText.split('\n'),lh=uiState.topSize*1.3,boxH=Math.max(140,lines.length*lh+88),boxY=145;
     if(uiState.topBoxAlpha>0){
@@ -1043,7 +1005,6 @@ function animate(now){
     }
   }
 
-  // 3. Render 1 or 2 Circles & Handle Sequential Opacity Dimming
   if(layoutMode==='single'){
     const done0=renderSingleCircle(scales[0],eb,isPlaying);
     if(isPlaying&&done0&&eb>=scales[0].totalBeats+0.5){
@@ -1073,7 +1034,10 @@ updateNoteCalc();
 renderScalePanels();
 buildAllSequences();
 requestAnimationFrame(animate);
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
 </script>
 </body>
 </html>
