@@ -13,13 +13,11 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0f1118;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:64px 12px 24px;gap:10px}
-/* Top Navigation Bar */
 .topbar{position:fixed;top:0;left:0;right:0;height:52px;background:#141824;border-bottom:1px solid #2b3145;display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:1000}
 .menu-btn{background:transparent;border:none;color:#fff;font-size:24px;cursor:pointer;padding:4px 8px;flex:0 0 auto;line-height:1}
 .topbar-title{font-size:13px;font-weight:800;letter-spacing:.5px;color:#00f0ff;text-transform:uppercase}
 .topbar-logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;color:#fff}
 .topbar-logo img{width:28px;height:28px;border-radius:6px;border:1px solid #00f0ff}
-/* Slide-out Menu Drawer */
 .drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1100;display:none}
 .drawer-backdrop.open{display:block}
 .drawer{position:fixed;top:0;left:0;bottom:0;width:270px;background:#161a26;border-right:1px solid #2b3145;z-index:1200;padding:18px 14px;display:flex;flex-direction:column;gap:10px;transform:translateX(-100%);transition:transform .2s ease}
@@ -28,7 +26,6 @@ body{background:#0f1118;color:#fff;font-family:-apple-system,BlinkMacSystemFont,
 .nav-item{background:#1f2536;color:#fff;border:1px solid #32394f;border-radius:10px;padding:12px;text-align:left;font-size:13px;font-weight:700;cursor:pointer;flex:0 0 auto}
 .nav-item.active{background:#00f0ff;color:#07090e;border-color:#00f0ff}
 .nav-item small{display:block;font-size:11px;font-weight:500;opacity:.8;margin-top:2px}
-/* Panels & Dropdowns */
 .panel{width:100%;max-width:520px;background:#181c28;border:1px solid #2b3145;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
 details.scale-dropdown{width:100%;max-width:520px;background:#181c28;border:1px solid #2b3145;border-radius:12px;padding:10px}
 details.scale-dropdown>summary{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#00f0ff;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;user-select:none}
@@ -47,7 +44,7 @@ details.sub-dropdown .sub-body{display:flex;flex-direction:column;gap:6px;margin
 input[type="text"],input[type="number"],textarea,select{background:#10131c;color:#fff;border:1px solid #32394f;border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit;flex:1 1 auto;min-width:56px}
 textarea{resize:vertical;min-height:42px;line-height:1.35}
 input[type="color"]{padding:2px;width:40px;height:34px;border:1px solid #32394f;border-radius:8px;background:#10131c;cursor:pointer}
-input[type="range"]{flex:1 1 80px;accent-color:#00f0ff}
+input[type="range"]{flex:1 1 70px;accent-color:#00f0ff}
 button,label.file-btn{background:#232838;color:#fff;border:1px solid #384059;border-radius:8px;padding:7px 8px;font-size:12px;font-weight:700;cursor:pointer;text-align:center;flex:1 1 auto;user-select:none}
 button.active{background:#00f0ff;color:#07090e;border-color:#00f0ff}
 button.dur-btn{padding:5px 4px;font-size:11px;min-width:42px}
@@ -77,7 +74,6 @@ canvas{display:block;width:100%;height:100%}
 </head>
 <body>
 
-<!-- Top Navigation Bar (Menu on Left, App Logo on Right) -->
 <header class="topbar">
   <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
   <span class="topbar-title" id="pageTitleBadge">1 Circle</span>
@@ -87,7 +83,6 @@ canvas{display:block;width:100%;height:100%}
   </div>
 </header>
 
-<!-- Slide-Out Menu Drawer -->
 <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
 <nav class="drawer" id="navDrawer">
   <div class="drawer-header">
@@ -104,11 +99,10 @@ canvas{display:block;width:100%;height:100%}
   </button>
   <button class="nav-item" id="nav-multi" onclick="switchPage('multi')">
     Multi-Scale Video (1 Circle)
-    <small>Play multiple scales back-to-back in one go</small>
+    <small>Full scales back-to-back OR alternating note-by-note</small>
   </button>
 </nav>
 
-<!-- 1. Global Settings -->
 <div class="panel">
   <div class="section-label">Global Settings & Top Banner</div>
   <div class="row" id="dualOrderRow" style="display:none">
@@ -116,15 +110,21 @@ canvas{display:block;width:100%;height:100%}
     <button id="orderSimBtn" onclick="setDualOrder('sim')">Both Together</button>
     <button id="dimPctBtn" onclick="toggleFinishedDim()">Top Dim: 50%</button>
   </div>
+  <div class="row" id="multiOrderRow" style="display:none">
+    <button id="multiSeqBtn" class="active" onclick="setMultiOrder('seq')">Order: Full Scale After Scale</button>
+    <button id="multiAltBtn" onclick="setMultiOrder('alt')">Order: Alternating Notes (S1→S2→S1...)</button>
+  </div>
   <div class="row">
     <span class="mini-stat">BPM:</span><input id="bpmInput" type="number" value="130" min="40" max="300" style="max-width:72px" oninput="buildAllSequences()">
     <label class="file-btn" id="fontBtnLabel">🔤 Save Font (.ttf)<input type="file" accept=".ttf,.otf,.woff,.woff2" style="display:none" onchange="loadCustomFont(event)"></label>
     <button class="danger-btn" id="clearFontBtn" style="display:none;flex:0 0 auto" onclick="clearSavedFont()" title="Remove saved font">×</button>
   </div>
-  <div class="row" id="globalBannerRow"><textarea id="topBannerText" placeholder="Top banner text (Enter for new line)" oninput="syncVisualSettings()">C Melodic Minor</textarea></div>
+  <div class="row" id="globalBannerRow"><textarea id="topBannerText" placeholder="Top banner text (Use [cyan:word] for inline colors)" oninput="syncVisualSettings()">5 Scales Around the World
+(Part 3)</textarea></div>
   <div class="row">
-    <span class="mini-stat">Top Size:</span><input id="topTextSize" type="range" min="24" max="76" value="46" oninput="syncVisualSettings()">
-    <span class="mini-stat">Box Opacity:</span><input id="topBoxAlpha" type="range" min="0" max="0.95" step="0.05" value="0.6" oninput="syncVisualSettings()">
+    <span class="mini-stat">Text Size:</span><input id="topTextSize" type="range" min="24" max="76" value="46" oninput="syncVisualSettings()">
+    <span class="mini-stat">Box Height:</span><input id="topBoxHeight" type="range" min="140" max="460" value="285" oninput="syncVisualSettings()">
+    <span class="mini-stat">Opacity:</span><input id="topBoxAlpha" type="range" min="0" max="0.95" step="0.05" value="0.6" oninput="syncVisualSettings()">
   </div>
   <div class="row">
     <button id="jumpToggleBtn" onclick="toggleJumpMode()">Dot: Smooth Glide</button>
@@ -132,7 +132,6 @@ canvas{display:block;width:100%;height:100%}
   </div>
 </div>
 
-<!-- 2. Note + Octave to Frequency Converter -->
 <div class="panel">
   <div class="section-label">Note & Octave → Frequency (Hz) Converter</div>
   <div class="row">
@@ -154,15 +153,13 @@ canvas{display:block;width:100%;height:100%}
   </div>
 </div>
 
-<!-- 3. Local Circle Settings Dropdowns -->
 <div id="scalesContainer" style="width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px"></div>
 <button class="add-scale-btn" id="addMultiScaleBtn" style="display:none" onclick="addMultiScale()">+ Add Another Scale to Sequence</button>
 
-<!-- 4. Preview Button Placed Directly Above Canvas -->
 <button class="primary" id="playBtn" onclick="startPlayback()">▶ Preview</button>
 
 <div class="canvas-wrap"><canvas id="canvas" width="1080" height="1920"></canvas></div>
-<div class="hint" id="statusText">Tap ☰ at top-left to switch between 1 Circle, 2 Circles, or Multi-Scale Video</div>
+<div class="hint" id="statusText">Adjust Box Height slider to resize the top black bar • Use [color:word] for colored text</div>
 <script>
 const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d',{alpha:false});
 const W=1080,H=1920,cx=W/2;
@@ -182,11 +179,12 @@ let bpm=130;
 let customFontFamily='"Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
 let currentPage='single'; // 'single' | 'dual' | 'multi'
 let dualOrder='seq';
+let multiOrder='seq'; // 'seq' (Full Scale After Scale) | 'alt' (Alternating Notes S1->S2->S1...)
 let finishedTopOpacity=0.50;
 let instantJump=false,morphNoteByNote=true;
 let isPlaying=false,startTime=0,audioCtx=null;
 let bgFadeAlpha=0,activeMultiIdx=0;
-let uiState={topText:'C Melodic Minor',topSize:46,topBoxAlpha:0.6};
+let uiState={topText:'5 Scales Around the World\n(Part 3)',topSize:46,topBoxHeight:285,topBoxAlpha:0.6};
 
 // --- Navigation Drawer ---
 function toggleDrawer(open){
@@ -204,10 +202,19 @@ function switchPage(page){
   const titles={single:'1 Circle',dual:'2 Circles',multi:'Multi-Scale Video'};
   document.getElementById('pageTitleBadge').textContent=titles[page];
   document.getElementById('dualOrderRow').style.display=(page==='dual')?'flex':'none';
+  document.getElementById('multiOrderRow').style.display=(page==='multi')?'flex':'none';
   document.getElementById('globalBannerRow').style.display=(page==='multi')?'none':'flex';
   document.getElementById('addMultiScaleBtn').style.display=(page==='multi')?'block':'none';
 
   renderScalePanels();
+  buildAllSequences();
+}
+
+function setMultiOrder(order){
+  if(isPlaying)return;
+  multiOrder=order;
+  document.getElementById('multiSeqBtn').classList.toggle('active',order==='seq');
+  document.getElementById('multiAltBtn').classList.toggle('active',order==='alt');
   buildAllSequences();
 }
 
@@ -281,7 +288,7 @@ function createScaleState(idx){
   const isSecond=(idx===1);
   return{
     idx,
-    bannerText:isSecond?'A Natural Minor':'C Melodic Minor',
+    bannerText:isSecond?'5 Scales Around the World\n([#ffaa00:Scale 2])':'5 Scales Around the World\n([#00f0ff:Part 3])',
     rootHz:isSecond?220.00:261.63,
     color:PRESET_COLORS[cIdx],
     rgb:PRESET_RGBS[cIdx],
@@ -291,14 +298,15 @@ function createScaleState(idx){
     ascLabels:isSecond?'A, B, C, D, E, F, G':'C, D, Eb, F, G, A, B',
     descendHz:idx===0?'261.63, 293.66, 311.13, 349.23, 392.00, 415.30, 466.16':'',
     descLabels:idx===0?'C, D, Eb, F, G, Ab, Bb':'',
-    centerText:isSecond?'La = A':'Do = C',
+    centerText:isSecond?'Natural Minor':'Melodic Minor',
     centerSize:40,
     bgDim:0.35,
     bgImage:null,
     bgVideo:null,
     sf2Samples:[],
     sfStatus:'Synth Ready',
-    playMode:'scale', // 'scale' | 'melody' (Local per circle!)
+    playMode:'scale',
+    scaleDir:'asc', // 'asc' (Asc -> Desc) | 'desc' (Desc -> Asc)
     selectedDuration:1,
     selectedOctave:4,
     melodySeq:isSecond
@@ -414,7 +422,7 @@ function renderScalePanels(){
 
     const multiBannerHtml=(currentPage==='multi')?`
       <div class="row">
-        <textarea id="bannerText-${i}" placeholder="Top banner text for Scale ${i+1}" oninput="onScaleInput(${i})">${s.bannerText}</textarea>
+        <textarea id="bannerText-${i}" placeholder="Top banner text for Scale ${i+1} (Use [cyan:word] for color)" oninput="onScaleInput(${i})">${s.bannerText}</textarea>
         ${list.length>1?`<button class="danger-btn" style="flex:0 0 auto" onclick="removeMultiScale(${i})">Remove</button>`:''}
       </div>`:'';
 
@@ -425,6 +433,9 @@ function renderScalePanels(){
         <div class="row">
           <button id="localModeBtn-${i}" class="${isMusic?'active':''}" onclick="toggleLocalPlayMode(${i})">
             Mode: ${isMusic?'Music Creator':'Scale'}
+          </button>
+          <button id="localDirBtn-${i}" style="display:${isMusic?'none':'inline-block'}" onclick="toggleLocalDirection(${i})">
+            ${s.scaleDir==='desc'?'Dir: Desc → Asc':'Dir: Asc → Desc'}
           </button>
           <label class="file-btn">🖼 BG<input type="file" accept="image/*,video/*" style="display:none" onchange="loadScaleBg(${i},event)"></label>
           <label class="file-btn">🎹 .sf2<input type="file" accept=".sf2" style="display:none" onchange="loadScaleSf2(${i},event)"></label>
@@ -438,7 +449,7 @@ function renderScalePanels(){
           <input id="color-${i}" type="color" value="${s.color}" oninput="onScaleInput(${i})">
         </div>
         <div class="row">
-          <textarea id="centerText-${i}" placeholder="Center circle text" oninput="onScaleInput(${i})">${s.centerText}</textarea>
+          <textarea id="centerText-${i}" placeholder="Center circle text (Use [gold:word] for color)" oninput="onScaleInput(${i})">${s.centerText}</textarea>
         </div>
         <div class="row">
           <span class="mini-stat">Root Hz:</span>
@@ -456,7 +467,6 @@ function renderScalePanels(){
           </div>
         </details>
 
-        <!-- Local Music Creator (Mode, Rhythms & Note/Octave Keypad all inside!) -->
         <div id="melodyArea-${i}" style="display:${isMusic?'flex':'none'};flex-direction:column;gap:6px;background:#12151f;border:1px solid #2a3044;border-radius:9px;padding:8px">
           <div class="section-label">Music Creator (Format: Note/Octave:Beats)</div>
           <div class="row" id="rhythmRow-${i}">${rhythmBtnsHtml}</div>
@@ -514,6 +524,8 @@ function toggleLocalPlayMode(i){
     btn.textContent=`Mode: ${isMusic?'Music Creator':'Scale'}`;
     btn.classList.toggle('active',isMusic);
   }
+  const dBtn=document.getElementById(`localDirBtn-${i}`);
+  if(dBtn)dBtn.style.display=isMusic?'none':'inline-block';
   const area=document.getElementById(`melodyArea-${i}`);
   if(area)area.style.display=isMusic?'flex':'none';
   if(isMusic&&!instantJump){
@@ -522,6 +534,15 @@ function toggleLocalPlayMode(i){
     jb.textContent='Dot: Instant Jump';jb.classList.add('active');
   }
   refreshScaleKeypad(i);
+  buildAllSequences();
+}
+
+function toggleLocalDirection(i){
+  if(isPlaying)return;
+  const s=getActiveScaleList()[i];if(!s)return;
+  s.scaleDir=(s.scaleDir==='asc')?'desc':'asc';
+  const btn=document.getElementById(`localDirBtn-${i}`);
+  if(btn)btn.textContent=(s.scaleDir==='desc')?'Dir: Desc → Asc':'Dir: Asc → Desc';
   buildAllSequences();
 }
 
@@ -586,6 +607,7 @@ function removeNoteAt(i,idx){
 function syncVisualSettings(){
   uiState.topText=document.getElementById('topBannerText').value;
   uiState.topSize=parseInt(document.getElementById('topTextSize').value,10)||46;
+  uiState.topBoxHeight=parseInt(document.getElementById('topBoxHeight').value,10)||285;
   uiState.topBoxAlpha=parseFloat(document.getElementById('topBoxAlpha').value);
 }
 
@@ -689,7 +711,6 @@ async function loadScaleSf2(i,e){
 
 function hzToOctavePos(hz,root){let o=Math.log2(hz/root)%1;if(o<-1e-6)o+=1;if(Math.abs(o-1)<1e-6)o=0;return o;}
 
-// Detect the MIDI octave number of Root Hz (e.g. 261.63 Hz -> Octave 4)
 function getBaseOctaveFromRoot(rootHz){
   const midi=69+12*Math.log2(rootHz/440);
   return Math.floor((midi+0.5)/12)-1;
@@ -742,18 +763,40 @@ function buildScaleSequence(s,listIdx){
 
   s.timeline=[];let curB=0;
 
+  function pushOctaveTop(phaseName){
+    const topVert=(s.scaleDir==='desc'&&descVerts.length)?descVerts[0]:ascVerts[0];
+    s.timeline.push({circleIndex:topVert.ci,angle:-Math.PI/2,x:cx,y:s.cy-s.radius,hz:s.rootHz*2,startBeat:curB,durationBeats:1,isRest:false,phase:phaseName});
+    curB+=1;
+  }
+
   if(s.playMode==='scale'){
-    ascVerts.forEach(v=>{
-      s.timeline.push({circleIndex:v.ci,angle:v.angle,x:cx+s.radius*Math.cos(v.angle),y:s.cy+s.radius*Math.sin(v.angle),hz:v.hz,startBeat:curB,durationBeats:1,isRest:false,phase:'ascend'});
-      curB+=1;
-    });
-    s.timeline.push({circleIndex:ascVerts[0].ci,angle:-Math.PI/2,x:cx,y:s.cy-s.radius,hz:s.rootHz*2,startBeat:curB,durationBeats:1,isRest:false,phase:'octave'});
-    s.octaveCloseBeat=curB;curB+=1;
-    descSteps.forEach(st=>{
-      s.timeline.push({circleIndex:st.circleIndex,angle:st.angle,x:cx+s.radius*Math.cos(st.angle),y:s.cy+s.radius*Math.sin(st.angle),hz:st.hz,startBeat:curB,durationBeats:1,isRest:false,phase:'descend'});
-      curB+=1;
-    });
-    s.totalBeats=curB;
+    if(s.scaleDir==='desc'){
+      pushOctaveTop('descend');
+      descSteps.forEach(st=>{
+        s.timeline.push({circleIndex:st.circleIndex,angle:st.angle,x:cx+s.radius*Math.cos(st.angle),y:s.cy+s.radius*Math.sin(st.angle),hz:st.hz,startBeat:curB,durationBeats:1,isRest:false,phase:'descend'});
+        curB+=1;
+      });
+      s.octaveCloseBeat=curB-1;
+      for(let k=1;k<ascVerts.length;k++){
+        const v=ascVerts[k];
+        s.timeline.push({circleIndex:v.ci,angle:v.angle,x:cx+s.radius*Math.cos(v.angle),y:s.cy+s.radius*Math.sin(v.angle),hz:v.hz,startBeat:curB,durationBeats:1,isRest:false,phase:'ascend'});
+        curB+=1;
+      }
+      pushOctaveTop('ascend');
+      s.totalBeats=curB;
+    }else{
+      ascVerts.forEach(v=>{
+        s.timeline.push({circleIndex:v.ci,angle:v.angle,x:cx+s.radius*Math.cos(v.angle),y:s.cy+s.radius*Math.sin(v.angle),hz:v.hz,startBeat:curB,durationBeats:1,isRest:false,phase:'ascend'});
+        curB+=1;
+      });
+      pushOctaveTop('octave');
+      s.octaveCloseBeat=curB-1;
+      descSteps.forEach(st=>{
+        s.timeline.push({circleIndex:st.circleIndex,angle:st.angle,x:cx+s.radius*Math.cos(st.angle),y:s.cy+s.radius*Math.sin(st.angle),hz:st.hz,startBeat:curB,durationBeats:1,isRest:false,phase:'descend'});
+        curB+=1;
+      });
+      s.totalBeats=curB;
+    }
   }else{
     const baseOct=getBaseOctaveFromRoot(s.rootHz);
     const tokens=s.melodySeq.split(',').map(t=>t.trim()).filter(Boolean);
@@ -785,7 +828,6 @@ function buildScaleSequence(s,listIdx){
         const ndObj=nodeMap[ci];
         let octDiff=Math.floor((deg-1)/plen);
         if(explicitOct!==null&&!isNaN(explicitOct)){
-          // Account for notes inside the scale that already sit above the octave wrap
           const nodeOctExtra=Math.floor(Math.log2(ndObj.hz/s.rootHz)+1e-6);
           octDiff=(explicitOct-baseOct)-nodeOctExtra;
         }
@@ -799,6 +841,7 @@ function buildScaleSequence(s,listIdx){
 
 function resetScalePlaybackState(s,listIdx){
   const isMelody=(s.playMode==='melody');
+  const startDesc=(!isMelody&&s.scaleDir==='desc'&&s.hasCustomDesc);
   s.polygonCompleted=isMelody;
   s.fillOpacity=isMelody?0.18:0;
   s.activeCircleIndex=-1;
@@ -812,25 +855,29 @@ function resetScalePlaybackState(s,listIdx){
   s.polyVertices=[];
   for(let k=0;k<maxLen;k++){
     const av=ascV[Math.min(k,ascV.length-1)],dv=descV[Math.min(k,descV.length-1)];
-    s.polyVertices.push({currentAngle:av.angle,targetAngle:av.angle,currentCircleIdx:av.ci,ascCircleIdx:av.ci,descCircleIdx:dv.ci});
+    const initVert=startDesc?dv:av;
+    s.polyVertices.push({currentAngle:initVert.angle,targetAngle:initVert.angle,currentCircleIdx:initVert.ci,ascCircleIdx:av.ci,descCircleIdx:dv.ci});
   }
   s.allCircleNodes.forEach(n=>{
     if(isMelody){
       if(n.inAsc){n.revealed=true;n.opacity=1;n.targetOpacity=1;n.activeLabel=n.ascLabel||n.descLabel;}
       else{n.revealed=false;n.opacity=0;n.targetOpacity=0;n.activeLabel=n.descLabel||n.ascLabel;}
     }else{
-      n.revealed=false;n.opacity=0;n.targetOpacity=0;n.activeLabel=n.ascLabel||n.descLabel;
+      n.revealed=false;n.opacity=0;n.targetOpacity=0;
+      n.activeLabel=startDesc?(n.descLabel||n.ascLabel):(n.ascLabel||n.descLabel);
     }
   });
   document.querySelectorAll(`[id^="staff-note-${listIdx}-"]`).forEach(el=>el.classList.remove('playing'));
 }
 
+let altTimeline=[];
+let altTotalBeats=0;
+let altLastStep=-1;
+
 function buildAllSequences(){
   if(isPlaying)return;
+  syncVisualSettings();
   bpm=parseFloat(document.getElementById('bpmInput').value)||130;
-  uiState.topText=document.getElementById('topBannerText').value;
-  uiState.topSize=parseInt(document.getElementById('topTextSize').value,10)||46;
-  uiState.topBoxAlpha=parseFloat(document.getElementById('topBoxAlpha').value);
 
   const list=getActiveScaleList();
   let runningBeat=0;
@@ -842,11 +889,37 @@ function buildAllSequences(){
     }else if(currentPage==='dual'){
       s.startOffsetBeats=(i===0)?0:((dualOrder==='seq')?(list[0].totalBeats+1):0);
     }else{
-      // Multi-Scale Video: play each scale sequentially with a 1-beat pause in between
       s.startOffsetBeats=runningBeat;
       runningBeat+=s.totalBeats+1;
     }
   });
+
+  altTimeline=[];
+  altTotalBeats=0;
+  altLastStep=-1;
+  if(currentPage==='multi'&&multiOrder==='alt'){
+    let maxSteps=0;
+    list.forEach(s=>{if(s.timeline.length>maxSteps)maxSteps=s.timeline.length;});
+    let curAltB=0;
+    for(let stepIdx=0;stepIdx<maxSteps;stepIdx++){
+      for(let sIdx=0;sIdx<list.length;sIdx++){
+        const sc=list[sIdx];
+        if(stepIdx<sc.timeline.length){
+          const origStep=sc.timeline[stepIdx];
+          altTimeline.push({
+            scaleIdx:sIdx,
+            origStepIdx:stepIdx,
+            step:origStep,
+            startBeat:curAltB,
+            durationBeats:origStep.durationBeats
+          });
+          curAltB+=origStep.durationBeats;
+        }
+      }
+    }
+    altTotalBeats=curAltB;
+  }
+
   bgFadeAlpha=0;
   activeMultiIdx=0;
 }
@@ -911,6 +984,8 @@ function triggerScaleStep(s,listIdx,idx){
   if(s.hasCustomDesc){
     if(st.phase==='descend'){
       if(morphNoteByNote)morphSingleVertex(s,st.circleIndex,true);else morphWholePolygon(s,true);
+    }else if(st.phase==='ascend'&&s.scaleDir==='desc'){
+      if(morphNoteByNote)morphSingleVertex(s,st.circleIndex,false);else morphWholePolygon(s,false);
     }else if(st.phase==='melody'&&!st.isRest){
       if(morphNoteByNote)morphSingleVertex(s,st.circleIndex,st.isDescNote);else morphWholePolygon(s,st.isDescNote);
     }
@@ -941,6 +1016,7 @@ function startPlayback(){
   startTime=performance.now();
   bgFadeAlpha=0;
   activeMultiIdx=0;
+  altLastStep=-1;
   list.forEach((s,k)=>{
     const isMelody=(s.playMode==='melody');
     s.polygonCompleted=isMelody;
@@ -1023,7 +1099,8 @@ function drawColoredCenteredLine(line,centerX,y,fontStr,strokeW,defaultColor){
 
 function drawTopBanner(textStr){
   if(textStr.trim().length>0||uiState.topBoxAlpha>0){
-    const lines=textStr.split('\n'),lh=uiState.topSize*1.3,boxH=Math.max(140,lines.length*lh+88),boxY=145;
+    const lines=textStr.split('\n'),lh=uiState.topSize*1.3;
+    const boxH=Math.max(uiState.topBoxHeight,lines.length*lh+88),boxY=95;
     if(uiState.topBoxAlpha>0){
       ctx.fillStyle=`rgba(0,0,0,${uiState.topBoxAlpha})`;
       ctx.fillRect(0,boxY,W,boxH);
@@ -1037,6 +1114,108 @@ function drawTopBanner(textStr){
       });
     }
   }
+}
+
+function drawCircleVisuals(s,dotPos,curIdx,isMasterPlaying){
+  for(let k=0;k<s.polyVertices.length;k++){
+    const v=s.polyVertices[k],diff=shortestAngleDiff(v.currentAngle,v.targetAngle);
+    if(Math.abs(diff)>0.0005)v.currentAngle+=diff*0.18;else v.currentAngle=v.targetAngle;
+  }
+  if(s.polygonCompleted&&s.fillOpacity<0.18)s.fillOpacity=Math.min(0.18,s.fillOpacity+0.015);
+
+  const baseAlpha=Math.max(0,Math.min(1,s.visualOpacity));
+  if(baseAlpha<=0.005)return;
+
+  ctx.save();
+  ctx.globalAlpha=baseAlpha;
+
+  // 1. Outer Reference Ring
+  ctx.beginPath();ctx.arc(cx,s.cy,s.radius,0,Math.PI*2);
+  ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=3;ctx.stroke();
+
+  // 2. Polygon Fill & Stroke
+  if(s.polyVertices.length>1){
+    ctx.strokeStyle=s.color;ctx.lineWidth=6;ctx.lineJoin='round';ctx.lineCap='round';
+    if(s.polygonCompleted){
+      const sa=s.polyVertices.map(v=>v.currentAngle).sort((a,b)=>a-b);
+      ctx.beginPath();
+      for(let k=0;k<sa.length;k++){
+        const x=cx+s.radius*Math.cos(sa[k]),y=s.cy+s.radius*Math.sin(sa[k]);
+        k===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+      }
+      ctx.closePath();ctx.fillStyle=`rgba(${s.rgb},${s.fillOpacity})`;ctx.fill();ctx.stroke();
+    }else if(isMasterPlaying&&dotPos&&s.lastTriggeredStep>=0){
+      ctx.beginPath();
+      const mv=Math.min(curIdx,s.polyVertices.length);
+      for(let k=0;k<=mv;k++){
+        const t=s.timeline[k];
+        k===0?ctx.moveTo(t.x,t.y):ctx.lineTo(t.x,t.y);
+      }
+      ctx.lineTo(dotPos.x,dotPos.y);ctx.stroke();
+    }
+  }
+
+  // 3. Center Circle Text (ON TOP of Polygon)
+  if(s.centerText.trim().length>0){
+    const cl=s.centerText.split('\n'),clh=s.centerSize*1.28,csy=s.cy-(cl.length*clh)/2+clh/2;
+    const cFont=`900 ${s.centerSize}px ${customFontFamily}`;
+    const cStroke=Math.max(5,Math.round(s.centerSize*.14));
+    cl.forEach((l,k)=>{
+      drawColoredCenteredLine(l,cx,csy+k*clh,cFont,cStroke,'#fff');
+    });
+  }
+
+  // 4. Dot Fading Trail
+  for(let k=s.trail.length-1;k>=0;k--){
+    const t=s.trail[k];t.alpha*=0.88;
+    if(t.alpha<0.04){s.trail.splice(k,1);continue;}
+    ctx.beginPath();ctx.arc(t.x,t.y,9*t.alpha,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${t.alpha*.45})`;ctx.fill();
+  }
+
+  // 5. Outer Scale Labels with Neon Bloom Glow
+  const labelOffset=(currentPage==='dual')?62:78;
+  const labelFontSize=(currentPage==='dual')?29:34;
+  ctx.font=`900 ${labelFontSize}px ${customFontFamily}`;
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=6;
+
+  for(let idx=0;idx<s.allCircleNodes.length;idx++){
+    const nd=s.allCircleNodes[idx];
+    if(!nd.revealed&&nd.opacity<=0.01)continue;
+    if(Math.abs(nd.targetOpacity-nd.opacity)>0.005)nd.opacity+=(nd.targetOpacity-nd.opacity)*0.16;
+    else nd.opacity=nd.targetOpacity;
+    if(nd.opacity<=0.01&&nd.targetOpacity===0){nd.revealed=false;nd.opacity=0;continue;}
+
+    const lx=cx+(s.radius+labelOffset)*nd.cos,ly=s.cy+(s.radius+labelOffset)*nd.sin;
+    const act=(idx===s.activeCircleIndex);
+    const nodeAlpha=Math.max(0,Math.min(1,nd.opacity*baseAlpha));
+    ctx.globalAlpha=nodeAlpha;
+    ctx.strokeStyle='#000';ctx.strokeText(nd.activeLabel,lx,ly);
+
+    if(act){
+      ctx.save();
+      ctx.shadowColor=s.color;
+      ctx.shadowBlur=28;
+      ctx.fillStyle=s.color;
+      ctx.fillText(nd.activeLabel,lx,ly);
+      ctx.shadowBlur=14;
+      ctx.fillStyle='#ffffff';
+      ctx.globalAlpha=nodeAlpha*0.55;
+      ctx.fillText(nd.activeLabel,lx,ly);
+      ctx.restore();
+      ctx.globalAlpha=nodeAlpha;
+      ctx.fillStyle=s.color;
+      ctx.fillText(nd.activeLabel,lx,ly);
+    }else{
+      ctx.fillStyle='#fff';ctx.fillText(nd.activeLabel,lx,ly);
+    }
+  }
+
+  // 6. Glowing White Traveler Dot
+  ctx.globalAlpha=baseAlpha;
+  if(dotPos)ctx.drawImage(dotSprite,dotPos.x-36,dotPos.y-36);
+
+  ctx.restore();
 }
 
 function renderSingleCircle(s,listIdx,eb,isMasterPlaying){
@@ -1097,105 +1276,7 @@ function renderSingleCircle(s,listIdx,eb,isMasterPlaying){
     dotPos={x:s.timeline[0].x,y:s.timeline[0].y};
   }
 
-  for(let k=0;k<s.polyVertices.length;k++){
-    const v=s.polyVertices[k],diff=shortestAngleDiff(v.currentAngle,v.targetAngle);
-    if(Math.abs(diff)>0.0005)v.currentAngle+=diff*0.18;else v.currentAngle=v.targetAngle;
-  }
-  if(s.polygonCompleted&&s.fillOpacity<0.18)s.fillOpacity=Math.min(0.18,s.fillOpacity+0.015);
-
-  const baseAlpha=Math.max(0,Math.min(1,s.visualOpacity));
-  if(baseAlpha<=0.005)return scaleFinished;
-
-  ctx.save();
-  ctx.globalAlpha=baseAlpha;
-
-  // 1. Outer Reference Ring
-  ctx.beginPath();ctx.arc(cx,s.cy,s.radius,0,Math.PI*2);
-  ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=3;ctx.stroke();
-
-  // 2. Polygon Fill & Stroke
-  if(s.polyVertices.length>1){
-    ctx.strokeStyle=s.color;ctx.lineWidth=6;ctx.lineJoin='round';ctx.lineCap='round';
-    if(s.polygonCompleted){
-      const sa=s.polyVertices.map(v=>v.currentAngle).sort((a,b)=>a-b);
-      ctx.beginPath();
-      for(let k=0;k<sa.length;k++){
-        const x=cx+s.radius*Math.cos(sa[k]),y=s.cy+s.radius*Math.sin(sa[k]);
-        k===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
-      }
-      ctx.closePath();ctx.fillStyle=`rgba(${s.rgb},${s.fillOpacity})`;ctx.fill();ctx.stroke();
-    }else if(isMasterPlaying&&dotPos&&s.lastTriggeredStep>=0){
-      ctx.beginPath();
-      const mv=Math.min(curIdx,s.polyVertices.length);
-      for(let k=0;k<=mv;k++){
-        const t=s.timeline[k];
-        k===0?ctx.moveTo(t.x,t.y):ctx.lineTo(t.x,t.y);
-      }
-      ctx.lineTo(dotPos.x,dotPos.y);ctx.stroke();
-    }
-  }
-
-  // 3. Center Circle Text (Supports inline [color:word] & renders ON TOP of Polygon)
-  if(s.centerText.trim().length>0){
-    const cl=s.centerText.split('\n'),clh=s.centerSize*1.28,csy=s.cy-(cl.length*clh)/2+clh/2;
-    const cFont=`900 ${s.centerSize}px ${customFontFamily}`;
-    const cStroke=Math.max(5,Math.round(s.centerSize*.14));
-    cl.forEach((l,k)=>{
-      drawColoredCenteredLine(l,cx,csy+k*clh,cFont,cStroke,'#fff');
-    });
-  }
-
-  // 4. Dot Fading Trail
-  for(let k=s.trail.length-1;k>=0;k--){
-    const t=s.trail[k];t.alpha*=0.88;
-    if(t.alpha<0.04){s.trail.splice(k,1);continue;}
-    ctx.beginPath();ctx.arc(t.x,t.y,9*t.alpha,0,Math.PI*2);
-    ctx.fillStyle=`rgba(255,255,255,${t.alpha*.45})`;ctx.fill();
-  }
-
-  // 5. Outer Scale Labels with Neon Bloom Glow on Active Note
-  const labelOffset=(currentPage==='dual')?62:78;
-  const labelFontSize=(currentPage==='dual')?29:34;
-  ctx.font=`900 ${labelFontSize}px ${customFontFamily}`;
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=6;
-
-  for(let idx=0;idx<s.allCircleNodes.length;idx++){
-    const nd=s.allCircleNodes[idx];
-    if(!nd.revealed&&nd.opacity<=0.01)continue;
-    if(Math.abs(nd.targetOpacity-nd.opacity)>0.005)nd.opacity+=(nd.targetOpacity-nd.opacity)*0.16;
-    else nd.opacity=nd.targetOpacity;
-    if(nd.opacity<=0.01&&nd.targetOpacity===0){nd.revealed=false;nd.opacity=0;continue;}
-
-    const lx=cx+(s.radius+labelOffset)*nd.cos,ly=s.cy+(s.radius+labelOffset)*nd.sin;
-    const act=(idx===s.activeCircleIndex);
-    const nodeAlpha=Math.max(0,Math.min(1,nd.opacity*baseAlpha));
-    ctx.globalAlpha=nodeAlpha;
-    ctx.strokeStyle='#000';ctx.strokeText(nd.activeLabel,lx,ly);
-
-    if(act){
-      ctx.save();
-      ctx.shadowColor=s.color;
-      ctx.shadowBlur=28;
-      ctx.fillStyle=s.color;
-      ctx.fillText(nd.activeLabel,lx,ly);
-      ctx.shadowBlur=14;
-      ctx.fillStyle='#ffffff';
-      ctx.globalAlpha=nodeAlpha*0.55;
-      ctx.fillText(nd.activeLabel,lx,ly);
-      ctx.restore();
-      ctx.globalAlpha=nodeAlpha;
-      ctx.fillStyle=s.color;
-      ctx.fillText(nd.activeLabel,lx,ly);
-    }else{
-      ctx.fillStyle='#fff';ctx.fillText(nd.activeLabel,lx,ly);
-    }
-  }
-
-  // 6. Glowing White Traveler Dot
-  ctx.globalAlpha=baseAlpha;
-  if(dotPos)ctx.drawImage(dotSprite,dotPos.x-36,dotPos.y-36);
-
-  ctx.restore();
+  drawCircleVisuals(s,dotPos,curIdx,isMasterPlaying);
   return scaleFinished;
 }
 
@@ -1243,6 +1324,82 @@ function animate(now){
       dualScales[0].trail=[];dualScales[1].trail=[];
       document.querySelectorAll('.staff-note').forEach(el=>el.classList.remove('playing'));
     }
+  }else if(multiOrder==='alt'){
+    let curIdx=0,activeItem=null;
+    if(isPlaying&&altTimeline.length>0){
+      let fi=-1;
+      for(let k=0;k<altTimeline.length;k++){
+        const it=altTimeline[k];
+        if(eb>=it.startBeat&&eb<it.startBeat+it.durationBeats){fi=k;break;}
+      }
+      if(fi!==-1){
+        activeItem=altTimeline[fi];
+        curIdx=activeItem.scaleIdx;
+        if(fi>altLastStep){
+          for(let stp=altLastStep+1;stp<=fi;stp++){
+            const stepEv=altTimeline[stp];
+            triggerScaleStep(multiScales[stepEv.scaleIdx],stepEv.scaleIdx,stepEv.origStepIdx);
+            multiScales[stepEv.scaleIdx].lastTriggeredStep=stepEv.origStepIdx;
+            if(multiScales[stepEv.scaleIdx].playMode==='scale'&&stepEv.step.startBeat>=multiScales[stepEv.scaleIdx].octaveCloseBeat){
+              multiScales[stepEv.scaleIdx].polygonCompleted=true;
+            }
+          }
+          altLastStep=fi;
+        }
+      }else{
+        for(let stp=altLastStep+1;stp<altTimeline.length;stp++){
+          const stepEv=altTimeline[stp];
+          triggerScaleStep(multiScales[stepEv.scaleIdx],stepEv.scaleIdx,stepEv.origStepIdx);
+          multiScales[stepEv.scaleIdx].polygonCompleted=true;
+        }
+        altLastStep=altTimeline.length;
+        const lastEv=altTimeline[altTimeline.length-1];
+        if(lastEv)curIdx=lastEv.scaleIdx;
+        if(eb>=altTotalBeats+0.5){
+          isPlaying=false;
+          multiScales.forEach(sc=>{sc.trail=[];sc.activeCircleIndex=-1;});
+          document.querySelectorAll('.staff-note').forEach(el=>el.classList.remove('playing'));
+        }
+      }
+    }
+    activeMultiIdx=curIdx;
+
+    multiScales.forEach((sc,k)=>{
+      sc.targetVisualOpacity=(k===curIdx)?1:0;
+      if(Math.abs(sc.targetVisualOpacity-sc.visualOpacity)>0.005){
+        sc.visualOpacity+=(sc.targetVisualOpacity-sc.visualOpacity)*0.22;
+      }else{
+        sc.visualOpacity=sc.targetVisualOpacity;
+      }
+    });
+
+    multiScales.forEach(sc=>{
+      if(sc.visualOpacity>0.01)drawScaleFullBg(sc,sc.visualOpacity);
+    });
+    multiScales.forEach(sc=>{
+      if(sc.visualOpacity>0.01){
+        ctx.save();ctx.globalAlpha=sc.visualOpacity;drawTopBanner(sc.bannerText);ctx.restore();
+      }
+    });
+    multiScales.forEach((sc,k)=>{
+      if(sc.visualOpacity>0.01||k===curIdx){
+        let dPos=null,cStepIdx=Math.max(0,sc.lastTriggeredStep);
+        if(isPlaying&&activeItem&&activeItem.scaleIdx===k){
+          const c=activeItem.step;
+          if(instantJump){dPos={x:c.x,y:c.y};}
+          else{
+            const nx=sc.timeline[Math.min(activeItem.origStepIdx+1,sc.timeline.length-1)];
+            const lp=Math.min(1,Math.max(0,(eb-activeItem.startBeat)/activeItem.durationBeats));
+            dPos={x:c.x+(nx.x-c.x)*lp,y:c.y+(nx.y-c.y)*lp};
+            sc.trail.push({x:dPos.x,y:dPos.y,alpha:.85});
+          }
+        }else if(sc.timeline.length>0){
+          const hold=sc.timeline[Math.min(Math.max(0,sc.lastTriggeredStep),sc.timeline.length-1)];
+          dPos={x:hold.x,y:hold.y};
+        }
+        drawCircleVisuals(sc,dPos,cStepIdx,isPlaying);
+      }
+    });
   }else{
     let curIdx=0;
     if(isPlaying){
@@ -1265,16 +1422,11 @@ function animate(now){
     multiScales.forEach(sc=>{
       if(sc.visualOpacity>0.01)drawScaleFullBg(sc,sc.visualOpacity);
     });
-
     multiScales.forEach(sc=>{
       if(sc.visualOpacity>0.01){
-        ctx.save();
-        ctx.globalAlpha=sc.visualOpacity;
-        drawTopBanner(sc.bannerText);
-        ctx.restore();
+        ctx.save();ctx.globalAlpha=sc.visualOpacity;drawTopBanner(sc.bannerText);ctx.restore();
       }
     });
-
     multiScales.forEach((sc,k)=>{
       if(sc.visualOpacity>0.01||k===curIdx){
         renderSingleCircle(sc,k,eb,isPlaying);
