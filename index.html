@@ -99,7 +99,7 @@ canvas{display:block;width:100%;height:100%}
   </button>
   <button class="nav-item" id="nav-multi" onclick="switchPage('multi')">
     Multi-Scale Video (1 Circle)
-    <small>Full scales back-to-back OR alternating note-by-note</small>
+    <small>Full scales back-to-back OR cumulative Do / Do-Re-Do</small>
   </button>
 </nav>
 
@@ -112,7 +112,7 @@ canvas{display:block;width:100%;height:100%}
   </div>
   <div class="row" id="multiOrderRow" style="display:none">
     <button id="multiSeqBtn" class="active" onclick="setMultiOrder('seq')">Order: Full Scale After Scale</button>
-    <button id="multiAltBtn" onclick="setMultiOrder('alt')">Order: Alternating Notes (S1→S2→S1...)</button>
+    <button id="multiAltBtn" onclick="setMultiOrder('alt')">Order: Cumulative (Do | Do-Re-Do...)</button>
   </div>
   <div class="row">
     <span class="mini-stat">BPM:</span><input id="bpmInput" type="number" value="130" min="40" max="300" style="max-width:72px" oninput="buildAllSequences()">
@@ -179,7 +179,7 @@ let bpm=130;
 let customFontFamily='"Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
 let currentPage='single'; // 'single' | 'dual' | 'multi'
 let dualOrder='seq';
-let multiOrder='seq'; // 'seq' (Full Scale After Scale) | 'alt' (Alternating Notes S1->S2->S1...)
+let multiOrder='seq'; // 'seq' (Full Scale After Scale) | 'alt' (Cumulative Phrases Do | Do-Re-Do...)
 let finishedTopOpacity=0.50;
 let instantJump=false,morphNoteByNote=true;
 let isPlaying=false,startTime=0,audioCtx=null;
@@ -898,22 +898,47 @@ function buildAllSequences(){
   altTotalBeats=0;
   altLastStep=-1;
   if(currentPage==='multi'&&multiOrder==='alt'){
-    let maxSteps=0;
-    list.forEach(s=>{if(s.timeline.length>maxSteps)maxSteps=s.timeline.length;});
+    const scalePhrases=list.map(sc=>{
+      const tl=sc.timeline;
+      if(!tl.length)return[];
+      if(sc.playMode==='melody')return[tl.map((st,idx)=>({step:st,origIdx:idx}))];
+      let peakIdx=tl.findIndex(st=>st.phase==='octave');
+      if(peakIdx===-1)peakIdx=Math.floor(tl.length/2);
+      const phrases=[];
+      for(let p=0;p<=peakIdx;p++){
+        const seq=[];
+        for(let u=0;u<=p;u++)seq.push({step:tl[u],origIdx:u});
+        for(let d=p-1;d>=0;d--){
+          const descMirrorIdx=peakIdx+(peakIdx-d);
+          const useIdx=(descMirrorIdx<tl.length)?descMirrorIdx:d;
+          seq.push({step:tl[useIdx],origIdx:useIdx});
+        }
+        phrases.push(seq);
+      }
+      return phrases;
+    });
+
+    let maxPhrases=0;
+    scalePhrases.forEach(pList=>{if(pList.length>maxPhrases)maxPhrases=pList.length;});
+
     let curAltB=0;
-    for(let stepIdx=0;stepIdx<maxSteps;stepIdx++){
+    for(let pIdx=0;pIdx<maxPhrases;pIdx++){
       for(let sIdx=0;sIdx<list.length;sIdx++){
-        const sc=list[sIdx];
-        if(stepIdx<sc.timeline.length){
-          const origStep=sc.timeline[stepIdx];
-          altTimeline.push({
-            scaleIdx:sIdx,
-            origStepIdx:stepIdx,
-            step:origStep,
-            startBeat:curAltB,
-            durationBeats:origStep.durationBeats
+        const pList=scalePhrases[sIdx];
+        if(pIdx<pList.length){
+          const phrase=pList[pIdx];
+          phrase.forEach((item,notePosInPhrase)=>{
+            altTimeline.push({
+              scaleIdx:sIdx,
+              origStepIdx:item.origIdx,
+              step:item.step,
+              isPhraseEnd:(notePosInPhrase===phrase.length-1),
+              startBeat:curAltB,
+              durationBeats:item.step.durationBeats
+            });
+            curAltB+=item.step.durationBeats;
           });
-          curAltB+=origStep.durationBeats;
+          curAltB+=0.5;
         }
       }
     }
@@ -1003,7 +1028,7 @@ function triggerScaleStep(s,listIdx,idx){
     nd.activeLabel=(st.phase==='descend'||st.isDescNote)?(nd.descLabel||nd.ascLabel):(nd.ascLabel||nd.descLabel);
   }
   playScaleTone(s,listIdx,st.hz,st.durationBeats);
-}
+      }
 function startPlayback(){
   isPlaying=false;
   buildAllSequences();
@@ -1129,11 +1154,9 @@ function drawCircleVisuals(s,dotPos,curIdx,isMasterPlaying){
   ctx.save();
   ctx.globalAlpha=baseAlpha;
 
-  // 1. Outer Reference Ring
   ctx.beginPath();ctx.arc(cx,s.cy,s.radius,0,Math.PI*2);
   ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=3;ctx.stroke();
 
-  // 2. Polygon Fill & Stroke
   if(s.polyVertices.length>1){
     ctx.strokeStyle=s.color;ctx.lineWidth=6;ctx.lineJoin='round';ctx.lineCap='round';
     if(s.polygonCompleted){
@@ -1155,7 +1178,6 @@ function drawCircleVisuals(s,dotPos,curIdx,isMasterPlaying){
     }
   }
 
-  // 3. Center Circle Text (ON TOP of Polygon)
   if(s.centerText.trim().length>0){
     const cl=s.centerText.split('\n'),clh=s.centerSize*1.28,csy=s.cy-(cl.length*clh)/2+clh/2;
     const cFont=`900 ${s.centerSize}px ${customFontFamily}`;
@@ -1165,7 +1187,6 @@ function drawCircleVisuals(s,dotPos,curIdx,isMasterPlaying){
     });
   }
 
-  // 4. Dot Fading Trail
   for(let k=s.trail.length-1;k>=0;k--){
     const t=s.trail[k];t.alpha*=0.88;
     if(t.alpha<0.04){s.trail.splice(k,1);continue;}
@@ -1173,7 +1194,6 @@ function drawCircleVisuals(s,dotPos,curIdx,isMasterPlaying){
     ctx.fillStyle=`rgba(255,255,255,${t.alpha*.45})`;ctx.fill();
   }
 
-  // 5. Outer Scale Labels with Neon Bloom Glow
   const labelOffset=(currentPage==='dual')?62:78;
   const labelFontSize=(currentPage==='dual')?29:34;
   ctx.font=`900 ${labelFontSize}px ${customFontFamily}`;
@@ -1211,7 +1231,6 @@ function drawCircleVisuals(s,dotPos,curIdx,isMasterPlaying){
     }
   }
 
-  // 6. Glowing White Traveler Dot
   ctx.globalAlpha=baseAlpha;
   if(dotPos)ctx.drawImage(dotSprite,dotPos.x-36,dotPos.y-36);
 
@@ -1340,25 +1359,43 @@ function animate(now){
             const stepEv=altTimeline[stp];
             triggerScaleStep(multiScales[stepEv.scaleIdx],stepEv.scaleIdx,stepEv.origStepIdx);
             multiScales[stepEv.scaleIdx].lastTriggeredStep=stepEv.origStepIdx;
-            if(multiScales[stepEv.scaleIdx].playMode==='scale'&&stepEv.step.startBeat>=multiScales[stepEv.scaleIdx].octaveCloseBeat){
+            if(multiScales[stepEv.scaleIdx].playMode==='scale'&&stepEv.step.phase==='octave'){
               multiScales[stepEv.scaleIdx].polygonCompleted=true;
             }
           }
           altLastStep=fi;
         }
-      }else{
-        for(let stp=altLastStep+1;stp<altTimeline.length;stp++){
-          const stepEv=altTimeline[stp];
-          triggerScaleStep(multiScales[stepEv.scaleIdx],stepEv.scaleIdx,stepEv.origStepIdx);
-          multiScales[stepEv.scaleIdx].polygonCompleted=true;
+        const c=activeItem.step;
+        const noteProgress=(eb-activeItem.startBeat)/activeItem.durationBeats;
+        const nextEv=altTimeline[fi+1];
+        const repeatsSame=(nextEv&&nextEv.scaleIdx===activeItem.scaleIdx&&nextEv.step.circleIndex===c.circleIndex);
+        if(repeatsSame&&noteProgress>=0.82){
+          multiScales[curIdx].activeCircleIndex=-1;
+        }else if(!c.isRest){
+          multiScales[curIdx].activeCircleIndex=c.circleIndex;
         }
-        altLastStep=altTimeline.length;
-        const lastEv=altTimeline[altTimeline.length-1];
-        if(lastEv)curIdx=lastEv.scaleIdx;
-        if(eb>=altTotalBeats+0.5){
-          isPlaying=false;
-          multiScales.forEach(sc=>{sc.trail=[];sc.activeCircleIndex=-1;});
-          document.querySelectorAll('.staff-note').forEach(el=>el.classList.remove('playing'));
+      }else{
+        let prevEv=null,nextUpcoming=null;
+        for(let k=0;k<altTimeline.length;k++){
+          if(eb>=altTimeline[k].startBeat+altTimeline[k].durationBeats)prevEv=altTimeline[k];
+          else if(!nextUpcoming)nextUpcoming=altTimeline[k];
+        }
+        if(nextUpcoming){
+          curIdx=nextUpcoming.scaleIdx;
+          if(prevEv)multiScales[prevEv.scaleIdx].activeCircleIndex=-1;
+        }else{
+          for(let stp=altLastStep+1;stp<altTimeline.length;stp++){
+            const stepEv=altTimeline[stp];
+            triggerScaleStep(multiScales[stepEv.scaleIdx],stepEv.scaleIdx,stepEv.origStepIdx);
+            multiScales[stepEv.scaleIdx].polygonCompleted=true;
+          }
+          altLastStep=altTimeline.length;
+          if(prevEv)curIdx=prevEv.scaleIdx;
+          if(eb>=altTotalBeats+0.5){
+            isPlaying=false;
+            multiScales.forEach(sc=>{sc.trail=[];sc.activeCircleIndex=-1;});
+            document.querySelectorAll('.staff-note').forEach(el=>el.classList.remove('playing'));
+          }
         }
       }
     }
@@ -1386,9 +1423,10 @@ function animate(now){
         let dPos=null,cStepIdx=Math.max(0,sc.lastTriggeredStep);
         if(isPlaying&&activeItem&&activeItem.scaleIdx===k){
           const c=activeItem.step;
-          if(instantJump){dPos={x:c.x,y:c.y};}
+          if(instantJump||activeItem.isPhraseEnd){dPos={x:c.x,y:c.y};}
           else{
-            const nx=sc.timeline[Math.min(activeItem.origStepIdx+1,sc.timeline.length-1)];
+            const nextInAlt=altTimeline[altLastStep+1];
+            const nx=(nextInAlt&&nextInAlt.scaleIdx===k)?nextInAlt.step:c;
             const lp=Math.min(1,Math.max(0,(eb-activeItem.startBeat)/activeItem.durationBeats));
             dPos={x:c.x+(nx.x-c.x)*lp,y:c.y+(nx.y-c.y)*lp};
             sc.trail.push({x:dPos.x,y:dPos.y,alpha:.85});
